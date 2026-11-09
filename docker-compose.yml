@@ -1,0 +1,60 @@
+# Weather Impact Preparedness Checklist Portal
+# Uses YOUR existing MongoDB cluster from .env (no local Mongo container).
+# Both services read the same .env at runtime; it is never copied into images.
+#
+#   docker compose up --build        # site on http://localhost:8080, API on :5000
+#   docker compose --profile cache up --build   # also start Redis
+
+services:
+  backend:
+    build: ./backend
+    container_name: wp-backend
+    env_file:
+      - path: ./.env
+        required: false
+      - path: ./atlas-credentials.env
+        required: false
+      - path: ./backend/.env
+        required: false
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      AI_SERVICE_URL: http://ai-service:8000
+    ports:
+      - "5000:5000"
+    depends_on:
+      ai-service:
+        condition: service_started
+    restart: unless-stopped
+
+  ai-service:
+    build: ./ai-service
+    container_name: wp-ai-service
+    # No database credentials here: the AI service never touches MongoDB. Only .env (NVIDIA key, shared token).
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      PORT: 8000
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: wp-frontend
+    environment:
+      BACKEND_URL: http://backend:5000
+    ports:
+      - "8080:8080"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: wp-redis
+    profiles: ["cache"]
+    ports:
+      - "6379:6379"
+    restart: unless-stopped

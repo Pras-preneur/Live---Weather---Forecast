@@ -1,0 +1,40 @@
+# ---- Secrets: never commit ----
+.env
+*.env
+.env.*
+!.env.example
+!**/.env.example
+
+# ---- Node ----
+node_modules/
+npm-debug.log*
+coverage/
+dist/
+.vite/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+ai-service/models/*.joblib
+ai-service/models/*.pkl
+ai-service/data/raw/
+
+# ---- OS / editors ----
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ---- Logs ----
+logs/
+*.log
+
+# ---- Archives & Phase Backups ----
+*.zip
+weather-portal-phase1/
+weather-portal-phase1.zip
+

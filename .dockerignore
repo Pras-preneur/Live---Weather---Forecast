@@ -1,0 +1,18 @@
+# Secrets are supplied at runtime via env_file; never bake them into images
+.env
+*.env
+.env.*
+!.env.example
+
+node_modules
+**/node_modules
+.git
+coverage
+dist
+logs
+*.log
+__pycache__
+.venv
+venv
+.pytest_cache
+docs

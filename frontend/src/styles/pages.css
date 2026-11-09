@@ -1,0 +1,43 @@
+.res-card { display: grid; gap: 8px; padding: 16px; }
+.res-card h3 { font-size: 1rem; color: var(--text); }
+.res-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; align-items: end; }
+.filters .field { margin: 0; min-width: 160px; }
+.auth-card { padding: 26px; margin-top: 6vh; }
+.auth-card h1 { color: var(--gold); margin-bottom: 6px; font-size: 1.5rem; }
+.auth-links { display: flex; justify-content: space-between; margin-top: 14px; font-size: .9rem; }
+.soon { display: grid; gap: 10px; padding: 24px; }
+.soon ul { list-style: disc; padding-left: 20px; color: var(--text-dim); }
+.phase-tag { font-size: .75rem; color: var(--cyan); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+
+/* Weather map page */
+.wpage { max-width: 1400px; }
+.wlayout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr); gap: 16px; align-items: start; }
+.wmap { padding: 14px; display: grid; gap: 10px; position: sticky; top: 0; }
+.wmap__controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.wmap__canvas { position: relative; height: min(62vh, 640px); min-height: 360px; }
+.wmap__canvas .flatmap { inset: 0; }
+.wmap__legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: .78rem; color: var(--text-dim); }
+.wmap__legend > span:first-child { margin-right: 8px; }
+.swatch { display: inline-grid; place-items: center; min-width: 38px; height: 22px; border-radius: 6px; padding: 0 6px; }
+.swatch b { font-size: .72rem; }
+.wpanel { display: grid; gap: 14px; }
+.wnow { display: flex; align-items: center; gap: 14px; margin: 6px 0 12px; }
+.wnow__icon { font-size: 2.6rem; line-height: 1; }
+.wnow__temp { font-size: 2.3rem; font-weight: 700; line-height: 1; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 10px; }
+.stat dt { font-size: .75rem; color: var(--text-dim); }
+.stat dd { margin: 0; font-weight: 600; }
+.alerts { display: grid; gap: 10px; margin-bottom: 10px; }
+.chart { margin: 0; }
+.chart figcaption { color: var(--gold); font-weight: 600; margin-bottom: 6px; font-family: 'Poppins', var(--font); font-size: .95rem; }
+.legend { display: flex; gap: 14px; font-size: .78rem; color: var(--text-dim); margin-top: 4px; flex-wrap: wrap; }
+.lg::before { content: ''; display: inline-block; width: 12px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.lg--hi::before { background: var(--amber); } .lg--lo::before { background: var(--cyan); } .lg--rain::before { background: var(--primary); height: 10px; }
+.chart-table { margin-top: 8px; font-size: .85rem; }
+.chart-table summary { cursor: pointer; color: var(--link); }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin-top: 6px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+@media (max-width: 980px) { .wlayout { grid-template-columns: 1fr; } .wmap { position: relative; } .wmap__canvas { height: 52vh; } }
+.wnow { color: var(--text); }

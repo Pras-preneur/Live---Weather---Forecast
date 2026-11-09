@@ -1,0 +1,86 @@
+/* Design tokens. Dark is the default theme; .force-dark pins the dark palette
+   inside light-theme pages (used by the globe stage and its glass cards). */
+:root,
+[data-theme='dark'],
+.force-dark {
+  color-scheme: dark;
+  --bg-0: #050a18;
+  --bg-1: #0a1328;
+  --bg-2: #101c38;
+  --surface: #0d1830;
+  --surface-2: #132244;
+  --glass: rgba(14, 26, 54, 0.66);
+  --glass-strong: rgba(10, 19, 40, 0.88);
+  --border: rgba(130, 170, 255, 0.2);
+  --border-strong: rgba(150, 190, 255, 0.4);
+
+  --text: #eaf0ff;
+  --text-dim: #b0bcd9;
+  --text-faint: #93a3c8;
+
+  --primary: #3b82f6;
+  --primary-hover: #5b9bff;
+  --on-primary: #04122e;
+  --link: #7db4ff;
+  --cyan: #22d3ee;
+  --gold: #f5c542;
+
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --red: #ff8a8a;
+  --green-bg: rgba(74, 222, 128, 0.14);
+  --amber-bg: rgba(251, 191, 36, 0.14);
+  --red-bg: rgba(255, 138, 138, 0.16);
+
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+  --glow: 0 0 0 1px rgba(80, 150, 255, 0.25), 0 0 28px rgba(40, 110, 255, 0.18);
+  --focus: #8cc4ff;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg-0: #e9eff9;
+  --bg-1: #f4f7fc;
+  --bg-2: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #eef3fb;
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-strong: rgba(255, 255, 255, 0.94);
+  --border: rgba(20, 50, 110, 0.16);
+  --border-strong: rgba(20, 50, 110, 0.38);
+
+  --text: #0b1630;
+  --text-dim: #3f4c6b;
+  --text-faint: #56627f;
+
+  --primary: #1f5ee6;
+  --primary-hover: #174cc2;
+  --on-primary: #ffffff;
+  --link: #1550c4;
+  --cyan: #0e7490;
+  --gold: #8a6100;
+
+  --green: #166534;
+  --amber: #8a5a00;
+  --red: #b42318;
+  --green-bg: rgba(22, 101, 52, 0.1);
+  --amber-bg: rgba(138, 90, 0, 0.12);
+  --red-bg: rgba(180, 35, 24, 0.1);
+
+  --shadow: 0 10px 30px rgba(20, 40, 90, 0.14);
+  --glow: 0 0 0 1px rgba(31, 94, 230, 0.16);
+  --focus: #1f5ee6;
+}
+
+:root {
+  --font: 'Inter', 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --sidebar-w: 68px;
+  --sidebar-w-open: 208px;
+  --topbar-h: 68px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 140ms;
+  --t: 260ms;
+}
