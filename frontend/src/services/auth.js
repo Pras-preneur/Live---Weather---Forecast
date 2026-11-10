@@ -21,8 +21,8 @@ export async function restoreSession() {
 }
 const getUserSafe = (d) => d.user || d;
 
-export async function login(email, password) {
-  const r = await post('/auth/login', { email, password }, { auth: false });
+export async function login(email, password, remember = true) {
+  const r = await post('/auth/login', { email, password, remember }, { auth: false });
   return adopt(r.data);
 }
 export async function register(payload) {

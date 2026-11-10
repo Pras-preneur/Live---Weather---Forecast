@@ -4,11 +4,14 @@ import { getState, setState, subscribe } from '../state/store.js';
 import { isAdmin, logout } from '../services/auth.js';
 import { navigate } from '../router.js';
 import { searchLocations } from '../services/locations.js';
+import { searchLocal } from '../data/places.js';
 import { initials } from '../utils/format.js';
+import { getAvatar } from '../utils/avatar.js';
 
 const NAV = [
   { path: '/', label: 'Home', icon: 'globe' },
   { path: '/map', label: 'Weather Map', icon: 'map' },
+  { path: '/locations', label: 'Locations', icon: 'pin' },
   { path: '/checklists', label: 'Checklists', icon: 'list' },
   { path: '/resources', label: 'Resources', icon: 'life' },
   { path: '/dashboard', label: 'Dashboard', icon: 'chart' },
@@ -17,7 +20,7 @@ const NAV = [
 
 export function buildShell() {
   const sidebar = h('nav', { class: 'sidebar', 'aria-label': 'Primary', 'data-open': String(getState().sidebarOpen) });
-  const title = h('h1', { class: 'topbar__title', id: 'page-title' });
+  const title = h('p', { class: 'topbar__title', id: 'page-title' });
   const crumbs = h('ol', { class: 'crumbs' });
   const actions = h('div', { class: 'topbar__actions' });
   const main = h('main', { class: 'main', id: 'main', tabindex: '-1' });
@@ -36,7 +39,7 @@ export function buildShell() {
     const links = NAV.filter((n) => !n.admin || isAdmin(s.user)).map((n) =>
       h('a', { class: 'nav-link', href: `#${n.path}`, dataset: { path: n.path }, title: n.label }, icon(n.icon), h('span', { text: n.label })));
     sidebar.replaceChildren(
-      h('div', { class: 'sidebar__brand' }, icon('globe', 28), h('span', { text: 'Prepared India' })),
+      h('div', { class: 'sidebar__brand' }, h('span', { class: 'sidebar__logo', 'data-float': 'soft', style: { opacity: 1 } }, icon('globe', 28)), h('span', { text: 'Prepared India' })),
       ...links, h('div', { class: 'sidebar__spacer' }),
       h('button', { class: 'sidebar__toggle', type: 'button', 'aria-expanded': String(s.sidebarOpen), 'aria-label': 'Toggle sidebar width',
         onClick: () => setState({ sidebarOpen: !getState().sidebarOpen }) }, icon('menu'), h('span', { text: s.sidebarOpen ? 'Collapse' : '' })));
@@ -49,12 +52,16 @@ export function buildShell() {
       onClick: () => setState({ mapMode: getState().mapMode === '2d' ? '3d' : '2d' }) }, icon(s.mapMode === '2d' ? 'cube' : 'flat'));
     const themeBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': s.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
       onClick: () => setState({ theme: getState().theme === 'dark' ? 'light' : 'dark' }) }, icon(s.theme === 'dark' ? 'sun' : 'moon'));
-    actions.replaceChildren(searchBox(), modeBtn, themeBtn, s.user ? avatarMenu(s.user) : h('a', { class: 'btn btn--primary', href: '#/login', text: 'Sign in' }));
+    const lowFx = s.fxLive !== 'full';
+    const fxBtn = h('button', { class: 'icon-btn icon-btn--fx', type: 'button', 'aria-pressed': String(!lowFx), title: lowFx ? 'Visual effects: reduced' : 'Visual effects: full',
+      'aria-label': lowFx ? 'Turn on full visual effects' : 'Switch to low-power effects (fewer animations)',
+      onClick: () => setState({ fx: getState().fxLive === 'full' ? 'low' : 'full' }) }, icon('sparkle'));
+    actions.replaceChildren(searchBox(), fxBtn, modeBtn, themeBtn, s.user ? avatarMenu(s.user) : h('a', { class: 'btn btn--primary', href: '#/login', text: 'Sign in' }));
   }
 
   const unsub = subscribe((s, patch) => {
     if ('sidebarOpen' in patch || 'user' in patch) renderSidebar();
-    if ('theme' in patch || 'user' in patch || 'mapMode' in patch) {
+    if ('theme' in patch || 'user' in patch || 'mapMode' in patch || 'fxLive' in patch) {
       renderActions();
     }
     markActive();
@@ -73,6 +80,7 @@ export function buildShell() {
     app, main,
     setRoute(route, path) {
       currentPath = path;
+      app.classList.toggle('app--bare', !!route.bare);
       title.textContent = route.title;
       crumbs.replaceChildren(h('li', {}, h('a', { href: '#/', text: 'Home' })), ...route.crumbs.map((c) => h('li', { 'aria-current': 'page', text: c })));
       markActive();
@@ -95,12 +103,12 @@ function searchBox() {
     if (!items.length) { list.replaceChildren(h('li', { class: 'search__empty', text: input.value.trim().length < 2 ? 'Type at least 2 letters' : 'No matching place found' })); return; }
     list.replaceChildren(...items.map((it, i) => h('li', { class: 'search__opt', role: 'option', id: `${listId}-${i}`, 'aria-selected': String(i === active),
       onMousedown: (e) => { e.preventDefault(); choose(it); } },
-      h('span', { text: it.name }), h('small', { text: it.type === 'district' ? it.stateName || 'District' : it.type === 'union_territory' ? 'Union Territory' : 'State' }))));
+      h('span', { text: it.name }), h('small', { text: it.type === 'district' ? it.stateName || 'District' : it.type === 'city' ? it.stateName || 'City' : it.type === 'union_territory' ? 'Union Territory' : 'State' }))));
     if (active >= 0) input.setAttribute('aria-activedescendant', `${listId}-${active}`);
   }
   function choose(it) {
     input.value = ''; close();
-    setState({ picked: { kind: it.type, ...it } });
+    setState({ picked: { kind: it.type, ...it, from: 'search', at: Date.now() } });
     if (!['/', '/map'].includes(location.hash.replace(/^#/, '').split('?')[0])) navigate('/');
   }
   const run = debounce(async () => {
@@ -108,10 +116,20 @@ function searchBox() {
     ctrl?.abort();
     if (q.length < 2) { items = []; paint(); return; }
     ctrl = new AbortController();
-    try { items = await searchLocations(q, ctrl.signal); active = items.length ? 0 : -1; paint(); }
-    catch (e) { if (e.name !== 'AbortError') { items = []; list.replaceChildren(h('li', { class: 'search__empty', text: 'Search is unavailable right now.' })); } }
+    try {
+      const remote = await searchLocations(q, ctrl.signal);
+      if (input.value.trim() !== q) return;
+      items = [...remote.map((r) => ({ ...r, remote: true })), ...items.filter((x) => !remote.some((r) => r.name === x.name))]
+        .filter((x, i, a) => a.findIndex((y) => y.name === x.name && y.type === x.type) === i).slice(0, 10);
+      active = items.length ? 0 : -1; paint();
+    } catch (e) { if (e.name !== 'AbortError') paint(); }   // the offline results already on screen stay
   }, 220);
-  input.addEventListener('input', () => { open(); run(); if (input.value.trim().length < 2) { items = []; paint(); } });
+  input.addEventListener('input', () => {
+    open();
+    const q = input.value.trim();
+    items = searchLocal(q); active = items.length ? 0 : -1; paint();   // instant, offline
+    if (q.length >= 2) run();
+  });
   input.addEventListener('focus', () => { if (input.value) open(); });
   input.addEventListener('blur', () => setTimeout(close, 120));
   input.addEventListener('keydown', (e) => {
@@ -126,6 +144,7 @@ function searchBox() {
 function avatarMenu(user) {
   const menu = h('div', { class: 'menu', role: 'menu', hidden: true });
   const btn = h('button', { class: 'avatar', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': `Account menu for ${user.name}`, text: initials(user.name) });
+  const av = getAvatar(user.id || user._id); if (av) { btn.style.backgroundImage = `url(${av})`; btn.style.backgroundSize = 'cover'; btn.style.color = 'transparent'; }
   const wrap = h('div', { class: 'menu-wrap' }, btn, menu);
   const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   btn.addEventListener('click', (e) => {
@@ -135,6 +154,7 @@ function avatarMenu(user) {
   });
   menu.append(h('div', { class: 'menu__who', text: user.email }),
     h('a', { href: '#/dashboard', role: 'menuitem', text: 'My dashboard', onClick: close }),
+    h('a', { href: '#/account', role: 'menuitem', text: 'My account', onClick: close }),
     ...(isAdmin(user) ? [h('a', { href: '#/admin', role: 'menuitem', text: 'Admin panel', onClick: close })] : []),
     h('button', { type: 'button', role: 'menuitem', text: 'Sign out', onClick: async () => { close(); await logout(); navigate('/'); } }));
   menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { close(); btn.focus(); } });

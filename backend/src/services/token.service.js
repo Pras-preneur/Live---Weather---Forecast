@@ -34,12 +34,15 @@ export function signAccessToken(user) {
   );
 }
 
-export function signRefreshToken(user) {
+/** remember=false gives a short-lived token that the browser drops when it closes (session cookie). */
+export const SHORT_REFRESH_TTL = '1d';
+
+export function signRefreshToken(user, { remember = true } = {}) {
   requireSecrets();
   const jti = crypto.randomUUID();
-  const token = jwt.sign({ sub: String(user._id), tv: user.tokenVersion ?? 0, jti }, config.jwt.refreshSecret, {
+  const token = jwt.sign({ sub: String(user._id), tv: user.tokenVersion ?? 0, jti, rem: remember ? 1 : 0 }, config.jwt.refreshSecret, {
     ...baseOpts(),
-    expiresIn: config.jwt.refreshTtl,
+    expiresIn: remember ? config.jwt.refreshTtl : SHORT_REFRESH_TTL,
     algorithm: 'HS256',
   });
   const { exp } = jwt.decode(token);
@@ -59,13 +62,13 @@ function verify(token, secret, kind) {
 export const verifyAccessToken = (t) => verify(t, config.jwt.secret, 'Access');
 export const verifyRefreshToken = (t) => verify(t, config.jwt.refreshSecret, 'Refresh');
 
-export function refreshCookieOptions(expiresAt) {
+export function refreshCookieOptions(expiresAt, remember = true) {
   return {
     httpOnly: true,
     secure: config.cookies.secure,
     sameSite: config.cookies.sameSite,
     path: '/api/v1/auth',
-    expires: expiresAt,
+    ...(remember ? { expires: expiresAt } : {}), // no expiry = session cookie
   };
 }
 

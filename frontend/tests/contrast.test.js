@@ -11,7 +11,7 @@ const ratio = (a, b) => { const [x, y] = [lum(hex(a)), lum(hex(b))].sort((p, q) 
 
 const themes = { dark: vars(block(':root,\n[data-theme=\'dark\']')), light: vars(block("[data-theme='light']")) };
 const PAIRS = [['text', 'bg-0'], ['text', 'surface'], ['text-dim', 'bg-0'], ['text-dim', 'surface'], ['text-faint', 'bg-0'], ['text-faint', 'surface'],
-  ['link', 'bg-0'], ['gold', 'bg-0'], ['gold', 'surface'], ['green', 'surface'], ['amber', 'surface'], ['red', 'surface'], ['on-primary', 'primary'], ['cyan', 'surface']];
+  ['link', 'bg-0'], ['gold', 'bg-0'], ['gold', 'surface'], ['gold-soft', 'bg-0'], ['gold-soft', 'surface'], ['green', 'surface'], ['amber', 'surface'], ['red', 'surface'], ['on-primary', 'primary'], ['cyan', 'surface']];
 for (const [name, v] of Object.entries(themes)) {
   for (const [fg, bg] of PAIRS) {
     test(`${name}: ${fg} on ${bg} >= 4.5`, () => { const r = ratio(v[fg], v[bg]); assert.ok(r >= 4.5, `${fg} ${v[fg]} on ${bg} ${v[bg]} = ${r.toFixed(2)}`); });

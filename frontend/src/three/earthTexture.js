@@ -78,3 +78,17 @@ export function paintNight(canvas) {
   }
   return canvas;
 }
+
+/** Land/sea mask (white land on black), softly blurred so the shader can add fractal coastline detail. */
+export function paintMask(canvas, blur = 2) {
+  const w = canvas.width, h = canvas.height, ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+  if ('filter' in ctx) ctx.filter = `blur(${blur}px)`;
+  ctx.fillStyle = '#fff';
+  landPath(ctx, w, h); ctx.fill();
+  for (const ring of [...INDIA_RINGS, SRI_LANKA]) { ctx.beginPath(); path(ctx, ring, w, h); ctx.fill(); }
+  ctx.fillStyle = '#000';
+  for (const ring of Object.values(WATER)) { ctx.beginPath(); path(ctx, ring, w, h); ctx.fill(); }
+  if ('filter' in ctx) ctx.filter = 'none';
+  return canvas;
+}

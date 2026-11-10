@@ -10,7 +10,7 @@ export function h(tag, props = {}, ...children) {
     else if (k === 'text') el.textContent = v;
     else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
     else if (k === 'dataset') Object.assign(el.dataset, v);
-    else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+    else if (k === 'style' && typeof v === 'object') { for (const [pn, pv] of Object.entries(v)) { if (pn.startsWith('--')) el.style.setProperty(pn, pv); else el.style[pn] = pv; } }   // custom properties need setProperty
     else if (v === true) el.setAttribute(k, '');
     else el.setAttribute(k, String(v));
   }

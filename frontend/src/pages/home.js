@@ -1,4 +1,4 @@
-import { h, mount, hasWebGL, prefersReducedMotion } from '../utils/dom.js';
+import { h, mount, prefersReducedMotion } from '../utils/dom.js';
 import { getState, setState, subscribe } from '../state/store.js';
 import { loadAllLocations, lat as latOf, lon as lonOf } from '../services/locations.js';
 import { currentWeather } from '../services/weather.js';
@@ -8,8 +8,10 @@ import { analyze } from '../services/analysis.js';
 import { riskPanel } from '../components/risk.js';
 import { HAZARDS, hazardLabel, titleCase } from '../utils/format.js';
 import { glyph, fmt, compass, timeAgo } from '../utils/weather.js';
-import { icon } from '../icons.js';
+import { icon, weatherIcon } from '../icons.js';
 import { INDIA_CENTER } from '../utils/geo.js';
+import { createHero } from '../components/hero.js';
+import { createSections } from '../components/homeSections.js';
 
 const TIPS = [
   'In any emergency call 112 – India’s single emergency number.',
@@ -29,9 +31,14 @@ export async function render({ navigate }) {
   const stateSel = h('select', { id: 'jump', 'aria-label': 'Jump to a state or union territory' }, h('option', { value: '', text: 'Jump to state…' }));
   const hud = h('div', { class: 'stage__hud glass', style: { padding: '6px 10px' } }, stateSel, note);
   const stage = h('section', { class: 'stage force-dark', 'aria-label': 'Interactive map of India' }, canvasHost,
-    h('div', { class: 'hero' }, h('h1', { text: 'Weather Impact Preparedness' }), h('p', { text: 'Pick a place on the globe to see its hazards and what to prepare.' })),
+    h('div', { class: 'hero' }, h('h2', { text: 'Explore the live map' }), h('p', { text: 'Pick a place on the globe to see its hazards and what to prepare.' })),
     h('div', { class: 'cards-layer' }, left, h('div'), right), tip, hud);
+  stage.hidden = getState().mapMode === '3d';   // with the 3D Earth the hero IS the map; this section is only the 2D fallback
 
+  // ONE Earth: the hero's. It flies in on scroll and then becomes the interactive globe; its cards are this page's cards.
+  const hero = createHero({ left, right, dockItems: [tip, hud], onPick: (e) => onPick(e), onEarthChange: () => { if (alive) mountMap(); } });
+  const more = createSections();
+  const page = h('div', { class: 'home' }, hero.el, stage, more.el);
   let mapSeq = 0, ctl = null, locations = [], states = [], alive = true, tipTimer = 0, tipIdx = 0, wseq = 0;
 
   // ----- cards
@@ -76,7 +83,7 @@ export async function render({ navigate }) {
     else {
       const c = data.current;
       body = h('div', { class: 'stack' },
-        h('div', { class: 'wnow' }, h('span', { class: 'wnow__icon', 'aria-hidden': 'true', text: glyph(c.icon) }), h('div', {}, h('div', { class: 'wnow__temp', text: fmt(c.temperatureC, '°C') }), h('div', { class: 'card__sub', text: c.summary }))),
+        h('div', { class: 'wnow' }, h('span', { class: 'wnow__icon', 'aria-hidden': 'true' }, weatherIcon(c.icon, 44)), h('div', {}, h('div', { class: 'wnow__temp', text: fmt(c.temperatureC, '°C') }), h('div', { class: 'card__sub', text: c.summary }))),
         h('div', { class: 'card__sub', text: `Feels ${fmt(c.apparentTemperatureC, '°C')} · Humidity ${fmt(c.humidityPct, '%')} · Wind ${fmt(c.windSpeedKmh, ' km/h')} ${compass(c.windDirectionDeg)}` }),
         data.stale ? h('div', { class: 'card__sub', text: `Saved data from ${timeAgo(data.fetchedAt)} (provider unavailable)` }) : null,
         h('a', { class: 'btn', href: '#/map', text: '7-day forecast' }));
@@ -105,23 +112,26 @@ export async function render({ navigate }) {
   function onPick({ lat, lon, item }) {
     setState({ picked: item ? { kind: item.type, ...item } : { kind: 'point', lat, lon } });
   }
-  async function mountMap() {
+  /** Cards, tip and state menu live in the hero around the 3D Earth, or in the 2D map section as a fallback. */
+  function placeCards(in3d) {
+    if (in3d) { hero.cardsEl.replaceChildren(left, h('div', { class: 'hero3d__mid' }), right); hero.dockEl.replaceChildren(tip, hud); stage.hidden = true; }
+    else { stage.querySelector('.cards-layer').replaceChildren(left, h('div'), right); stage.append(tip, hud); stage.hidden = false; }
+  }
+  function mountMap() {
     const my = ++mapSeq;
     ctl?.destroy(); ctl = null; canvasHost.replaceChildren(); note.textContent = '';
-    const want3d = getState().mapMode === '3d';
-    if (want3d && hasWebGL()) {
-      try {
-        const { createGlobe } = await import('../three/globe.js');
-        if (!alive || my !== mapSeq) return;
-        const g = await createGlobe(canvasHost, { locations, onPick, reducedMotion: reduced, onFail: () => { note.textContent = 'The 3D view stopped working, showing the 2D map instead.'; setState({ mapMode: '2d' }); } });
-        if (!alive || my !== mapSeq) { g.destroy(); return; }
-        ctl = g;
-      } catch { note.textContent = '3D globe unavailable on this device – showing the 2D map.'; }
-    } else if (want3d) note.textContent = 'WebGL isn’t available here – showing the 2D map.';
-    if (!ctl && alive && my === mapSeq) ctl = createFlatMap(canvasHost, { locations, onPick });
+    const want3d = getState().mapMode === '3d', kind = hero.kind();
+    if (want3d && kind === 'webgl') { ctl = hero.api; placeCards(true); hero.setEnabled(true); }
+    else if (want3d && kind === null) { placeCards(true); hero.setEnabled(true); return; }       // the Earth is still loading: onEarthChange calls us again
+    else {
+      if (want3d) note.textContent = 'The 3D Earth isn’t available on this device, showing the 2D map.';
+      placeCards(false); hero.setEnabled(false);
+      if (alive && my === mapSeq) ctl = createFlatMap(canvasHost, { locations, onPick });
+    }
+    ctl?.setLocations?.(locations);
     const p = getState().picked;
-    if (ctl && p) { ctl.setPicked(p); }
-    if (ctl && !p) ctl.focus?.(INDIA_CENTER.lat, INDIA_CENTER.lon, { instant: true });
+    if (ctl && p) ctl.setPicked(p);
+    else if (ctl && !p && ctl !== hero.api) ctl.focus?.(INDIA_CENTER.lat, INDIA_CENTER.lon, { instant: true });
   }
 
   stateSel.addEventListener('change', () => {
@@ -137,6 +147,7 @@ export async function render({ navigate }) {
       const key = `${s.picked?.lat},${s.picked?.lon}`;
       if ('picked' in patch && key !== lastPickKey) {
         lastPickKey = key; loadWeather(); loadRisk();
+        if (s.picked?.from === 'search') hero.scrollToEarth();
         if (s.picked && ctl) { ctl.setPicked(s.picked); ctl.focus?.(s.picked.lat, s.picked.lon, { zoom: s.picked.type === 'district' ? 2.2 : 2.7 }); }
         else ctl?.setPicked(null);
       }
@@ -157,5 +168,7 @@ export async function render({ navigate }) {
     ctl?.setLocations(locations); paintCards();
   }).catch(() => { if (alive) note.textContent = 'Couldn’t load places – check your connection and refresh.'; });
 
-  return { el: stage, destroy() { alive = false; actrl?.abort(); clearInterval(tipTimer); unsub(); ctl?.destroy(); } };
+  hero.start(); more.start();
+  { const pk = getState().picked; if (pk?.from === 'search' && Date.now() - (pk.at || 0) < 4000) setTimeout(() => alive && hero.scrollToEarth(), 350); }
+  return { el: page, destroy() { alive = false; hero.destroy(); more.destroy(); actrl?.abort(); clearInterval(tipTimer); unsub(); ctl?.destroy(); } };
 }

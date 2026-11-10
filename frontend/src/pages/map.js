@@ -8,6 +8,7 @@ import { explainPanel } from '../components/explain.js';
 import { createFlatMap } from '../map/flatmap.js';
 import { dailyChart, hourlyChart } from '../components/charts.js';
 import { skeleton, toast } from '../components/misc.js';
+import { weatherIcon } from '../icons.js';
 import { LAYERS, layerColor, textOn, glyph, fmt, compass, timeAgo } from '../utils/weather.js';
 import { hazardLabel } from '../utils/format.js';
 
@@ -57,7 +58,7 @@ export async function render() {
       h('section', { class: 'glass card' },
         h('h2', { text: p.name || `${Number(p.lat).toFixed(2)}°N, ${Number(p.lon).toFixed(2)}°E` }),
         d.stale ? h('div', { class: 'form-note', text: `Weather provider is unavailable. Showing saved data from ${timeAgo(d.fetchedAt)}.` }) : null,
-        h('div', { class: 'wnow' }, h('span', { class: 'wnow__icon', 'aria-hidden': 'true', text: glyph(c.icon) }), h('div', {}, h('div', { class: 'wnow__temp', text: fmt(c.temperatureC, '°C') }), h('div', { class: 'card__sub', text: c.summary }))),
+        h('div', { class: 'wnow' }, h('span', { class: 'wnow__icon', 'aria-hidden': 'true' }, weatherIcon(c.icon, 44)), h('div', {}, h('div', { class: 'wnow__temp', text: fmt(c.temperatureC, '°C') }), h('div', { class: 'card__sub', text: c.summary }))),
         h('dl', { class: 'stats' }, stat('Feels like', fmt(c.apparentTemperatureC, '°C')), stat('Humidity', fmt(c.humidityPct, '%')), stat('Wind', `${fmt(c.windSpeedKmh, ' km/h')} ${compass(c.windDirectionDeg)}`), stat('Gusts', fmt(c.windGustKmh, ' km/h')), stat('Rain now', fmt(c.precipitationMm, ' mm', 1)), stat('Pressure', fmt(c.pressureHpa, ' hPa'))),
         h('div', { class: 'card__sub', text: `Updated ${timeAgo(d.fetchedAt)} · ${d.source}` })),
       riskBox,

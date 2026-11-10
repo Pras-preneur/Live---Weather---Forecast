@@ -1,8 +1,14 @@
-import { h, mount } from '../utils/dom.js';
+import { icon } from '../icons.js';
+import { h, mount, prefersReducedMotion } from '../utils/dom.js';
 import { getState } from '../state/store.js';
 import { progressSummary, activity } from '../services/checklists.js';
 import { profile, setHome, removeLocation } from '../services/me.js';
-import { loadAllLocations } from '../services/locations.js';
+import { loadAllLocations, lat as latOf, lon as lonOf } from '../services/locations.js';
+import { forecast } from '../services/weather.js';
+import { analyze } from '../services/analysis.js';
+import { columnChart, lineChart, riskBars, countUp } from '../components/dashCharts.js';
+import { levelChip } from '../components/risk.js';
+import { dayLabel } from '../utils/weather.js';
 import { ring, skeleton, toast, emptyState } from '../components/misc.js';
 import { hazardLabel } from '../utils/format.js';
 import { timeAgo } from '../utils/weather.js';
@@ -20,8 +26,8 @@ export async function render() {
 
   const scoreCard = h('section', { class: 'glass card dash-score', 'aria-labelledby': 'dash-score-h' },
     h('h2', { id: 'dash-score-h', text: 'Preparedness score' }),
-    h('div', { class: 'row' }, ring(sum.score, { size: 120 }),
-      h('div', { class: 'stack' }, h('strong', { class: 'dash-band', text: sum.band }),
+    h('div', { class: 'row dash-score__row' }, ring(sum.score, { size: 140 }),
+      h('div', { class: 'stack' }, h('span', { class: 'dash-big', 'aria-hidden': 'true' }), h('strong', { class: 'dash-band', text: sum.band }),
         h('span', { class: 'card__sub', text: `${sum.completedItems} of ${sum.totalItems} items done` }),
         h('span', { class: 'card__sub', text: `Scored on: ${sum.basis}. Critical items count more than optional ones.` }))));
 
@@ -56,7 +62,44 @@ export async function render() {
     acts.length ? h('ul', { class: 'stack' }, acts.map((a) => h('li', { class: 'row' }, h('span', { text: a.message }), h('span', { class: 'card__sub', text: timeAgo(a.createdAt) }))))
       : emptyState('Nothing yet', 'Tick off a checklist item and it will show up here.'));
 
+
+  const reduced = prefersReducedMotion();
+  const doneLists = sum.checklists.filter((c) => c.percentComplete >= 100).length;
+  const savedCount = (me.profile?.savedLocations || []).length;
+  const kpi = (v, label, ic) => h('div', { class: 'glass kpi' }, h('span', { class: 'kpi__ic', 'aria-hidden': 'true' }, icon(ic, 20)), h('b', { class: 'kpi__v', text: String(v) }), h('span', { class: 'card__sub', text: label }));
+  const kpis = h('div', { class: 'dash-kpis' }, kpi(`${sum.completedItems}/${sum.totalItems}`, 'items done', 'check'), kpi(`${doneLists}/${sum.checklists.length}`, 'checklists complete', 'list'), kpi(savedCount, 'saved places', 'pin'));
+  const rings = h('section', { class: 'glass card', 'aria-labelledby': 'dash-rg-h' }, h('h2', { id: 'dash-rg-h', text: 'Readiness by hazard' }),
+    h('div', { class: 'dash-rings' }, sum.byHazard.map((x) => h('a', { class: 'dash-ringlink', href: `#/checklists?hazard=${x.hazard}` }, ring(x.percent, { size: 78, label: '' }), h('span', { class: 'card__sub', text: hazardLabel(x.hazard) })))));
+
+  // ---- live weather + risk for a chosen place
+  const wxSlot = h('div', { class: 'dash-wx' });
+  const placeOpts = [];
+  const home = all.find((l) => locId(l) === homeId); if (home) placeOpts.push({ key: 'home', label: `Home: ${home.name}`, lat: latOf(home), lon: lonOf(home), name: home.name, code: home.code });
+  for (const sv of me.profile?.savedLocations || []) { const l = sv.location; if (l && Number.isFinite(latOf(l))) placeOpts.push({ key: locId(l), label: sv.label || l.name, lat: latOf(l), lon: lonOf(l), name: l.name, code: l.code }); }
+  const ctl = { abort: () => {} }; let wseq = 0, alive = true;
+  async function loadWx(pl) {
+    ctl.abort(); const ac = new AbortController(); ctl.abort = () => ac.abort(); const my = ++wseq;
+    mount(wxSlot, h('div', { class: 'dash-wxgrid', 'aria-busy': 'true' }, [0, 1, 2, 3].map(() => h('div', { class: 'glass card' }, skeleton('40%'), skeleton('100%', 90), skeleton('70%')))));
+    const [fc, an] = await Promise.allSettled([forecast(pl.lat, pl.lon, ac.signal), analyze(pl, ac.signal)]);
+    if (!alive || my !== wseq) return;
+    const card = (id, title, ...body) => h('section', { class: 'glass card', 'aria-labelledby': id }, h('h2', { id, text: title }), ...body);
+    const fail = (t) => h('p', { class: 'muted', role: 'alert', text: t });
+    const f = fc.status === 'fulfilled' ? fc.value : null, a = an.status === 'fulfilled' ? an.value.analysis : null;
+    const days = (f?.daily || []).slice(0, 7), hours = (f?.hourly || []).slice(0, 48);
+    mount(wxSlot, h('div', { class: 'dash-wxgrid' },
+      card('dwx-risk', `Hazard risk · ${pl.name}`, a ? h('div', {}, riskBars(a.hazards.map((x) => ({ label: hazardLabel(x.hazard), score: x.score, level: x.level }))), h('p', { class: 'card__sub', text: `Model estimate for ${a.validFor}, trained on simulated data. Not an official warning.` })) : fail('Risk analysis is unavailable right now.')),
+      card('dwx-rain', 'Rainfall, next 7 days', f ? columnChart(days.map((d) => ({ label: dayLabel(d.date).split(',')[0].slice(0, 3), value: Math.round((d.precipitationMm || 0) * 10) / 10 })), { unit: ' mm', ariaLabel: 'Daily rainfall in millimetres' }) : fail('Weather is unavailable right now.')),
+      card('dwx-temp', 'Temperature, next 48 hours', hours.length > 1 ? lineChart(hours.map((x) => Math.round(x.temperatureC)), { unit: '°', labels: { 0: 'Now', [Math.floor(hours.length / 2)]: '+24h', [hours.length - 1]: '+48h' }, ariaLabel: 'Hourly temperature in degrees Celsius' }) : fail('Weather is unavailable right now.')),
+      card('dwx-al', 'Alerts', (f?.alerts || []).length ? h('ul', { class: 'stack' }, f.alerts.map((x) => h('li', {}, levelChip(x.level), ` ${x.message}`))) : h('p', { class: 'muted', text: f ? 'No alerts for this place in the next few days.' : 'Alerts unavailable.' }), h('a', { class: 'btn btn--ghost', href: '#/locations', text: 'Explore more places' }))));
+  }
+  const placeSel = h('select', { id: 'dash-place', 'aria-label': 'Place for weather and risk', onChange: (e) => loadWx(placeOpts[Number(e.target.value)]) }, placeOpts.map((o, i) => h('option', { value: String(i), text: o.label })));
+  const wxHead = h('div', { class: 'row dash-wxhead' }, h('h2', { class: 'dash-h2', text: 'Weather & risk' }), placeOpts.length ? placeSel : null);
+  if (placeOpts.length) loadWx(placeOpts[0]);
+  else mount(wxSlot, h('div', { class: 'glass card' }, emptyState('Choose a place', 'Set a home location or save a place and its live weather and hazard risk will appear here.', h('a', { class: 'btn btn--primary', href: '#/locations', text: 'Browse locations' }))));
+
   mount(root, h('div', { class: 'page-head' }, h('h1', { text: `Hello, ${name}` }), h('p', { text: 'Your preparedness at a glance.' })),
-    h('div', { class: 'grid dash-grid' }, scoreCard, hazardCard, nextCard, placesCard, actCard));
-  return root;
+    h('div', { class: 'dash-top' }, scoreCard, h('div', { class: 'stack' }, kpis, rings)), wxHead, wxSlot,
+    h('div', { class: 'grid dash-grid' }, hazardCard, nextCard, placesCard, actCard));
+  countUp(root.querySelector('.dash-big'), sum.score, { reduced, suffix: '%' });
+  return { el: root, destroy() { alive = false; ctl.abort(); } };
 }

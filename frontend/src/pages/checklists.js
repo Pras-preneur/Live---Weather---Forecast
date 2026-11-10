@@ -21,13 +21,13 @@ export async function render() {
   const root = h('div', { class: 'page' });
   const local = new Map(); // checklistId -> Set(keys) (signed-out, this visit only)
   const done = new Map(); // checklistId -> Set(keys)
-  let lang = 'en';
+  let lang = (() => { try { return localStorage.getItem('wip.lang') === 'hi' ? 'hi' : 'en'; } catch { return 'en'; } })();
   let groups = [];
 
   const t = (en, hi) => (lang === 'hi' ? hi : en);
 
   const langSel = h('select', { id: 'cl-lang', 'aria-label': 'Language', onChange: (e) => { lang = e.target.value; paint(); } },
-    h('option', { value: 'en', text: 'English' }), h('option', { value: 'hi', text: 'हिन्दी' }));
+    h('option', { value: 'en', text: 'English', selected: lang === 'en' }), h('option', { value: 'hi', text: 'हिन्दी', selected: lang === 'hi' }));
 
   function pctOf(c) {
     const items = c.items.filter((i) => i.isActive !== false);

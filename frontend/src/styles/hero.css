@@ -1,0 +1,95 @@
+/* ---------- Home hero: pinned, scroll-scrubbed (see components/hero.js, animations/scrollScene.js) ---------- */
+.home { position: relative; }
+.home .stage { height: var(--vh, 100vh); }
+.hero3d { position: relative; height: calc(var(--vh, 100vh) + var(--run, 260vh)); color: #eaf2ff; }
+.hero3d__pin { position: sticky; top: 0; height: var(--vh, 100vh); overflow: hidden; isolation: isolate; contain: layout paint; }
+
+/* backdrop: cyan glow top-left, blue cloud masses, a light streak right of centre, vignette */
+.hero3d__bg { position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, .35) 50%, rgba(0, 0, 0, .7) 100%); } /* translucent so the animated star sky shows through */
+.hero3d__bg i { position: absolute; inset: -6%; pointer-events: none; }
+.hero3d__glow { background: radial-gradient(48% 42% at 50% 4%, rgba(255, 255, 255, .1), transparent 70%);
+  translate: calc(var(--mx, 0) * -10px) calc(var(--my, 0) * -6px); }
+.hero3d__clouds { background: radial-gradient(40% 24% at 22% 40%, rgba(255, 255, 255, .07), transparent 72%), radial-gradient(42% 24% at 80% 58%, rgba(255, 255, 255, .06), transparent 72%);
+  filter: blur(18px); translate: calc(var(--mx, 0) * 16px) calc(var(--my, 0) * 8px); animation: hero-drift 26s ease-in-out infinite alternate; }
+.hero3d__streak { inset: auto -6% auto -6%; top: 55%; height: 3px; background: linear-gradient(90deg, transparent 38%, rgba(255, 255, 255, .8) 70%, transparent 96%); filter: blur(1.2px);
+  box-shadow: 0 0 22px 6px rgba(255, 255, 255, .22); opacity: .6; translate: calc(var(--mx, 0) * 22px) 0; }
+.hero3d__vignette { inset: 0; background: radial-gradient(120% 90% at 50% 45%, transparent 45%, rgba(0, 0, 0, .8) 100%); }
+@keyframes hero-drift { to { transform: translate3d(2%, -1.5%, 0) scale(1.04); } }
+
+.hero3d__rays { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; will-change: opacity;
+  background: conic-gradient(from 0deg at var(--rx, 50%) var(--ry, 30%), transparent 0 8%, rgba(255, 255, 255, .1) 10%, transparent 13% 30%, rgba(255, 255, 255, .08) 33%, transparent 36% 58%, rgba(255, 240, 210, .06) 61%, transparent 64% 80%, rgba(255, 255, 255, .09) 83%, transparent 86%);
+  -webkit-mask: radial-gradient(circle at var(--rx, 50%) var(--ry, 30%), #000, transparent 70%); mask: radial-gradient(circle at var(--rx, 50%) var(--ry, 30%), #000, transparent 70%); }
+
+.hero3d__figure { position: absolute; z-index: 2; -webkit-mask-image: linear-gradient(#000 74%, transparent 96%); mask-image: linear-gradient(#000 74%, transparent 96%); will-change: transform, opacity; transform-origin: 50% 100%; pointer-events: none; filter: drop-shadow(0 20px 40px rgba(0, 0, 0, .7)); }
+.hero3d__figure img { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+.hero3d__earth { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.hero3d__gl { position: absolute; left: 0; top: 0; }
+.hero3d__css-earth { position: absolute; left: 0; top: 0; border-radius: 50%; will-change: transform; background: var(--tex) 0 0 / 200% 100% repeat-x; background-position: var(--lon, 0%) 0;
+  box-shadow: inset -22px -14px 46px rgba(0, 8, 30, .75), inset 10px 6px 24px rgba(160, 220, 255, .25), 0 0 calc(40px * var(--glow, 1)) rgba(70, 150, 255, .6); }
+
+.hero3d__glints { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.hero3d__glints i { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: #fff; box-shadow: 0 0 8px 2px rgba(255, 255, 255, .55); opacity: 0; animation: hero-glint var(--d) ease-in-out var(--w) infinite; }
+@keyframes hero-glint { 0%, 100% { opacity: 0; transform: translateY(0); } 50% { opacity: .85; transform: translateY(-14px); } }
+
+.hero3d__title { position: absolute; z-index: 6; left: clamp(20px, 4.5vw, 72px); top: 15%; width: min(360px, 27vw); will-change: transform, opacity; }
+.hero3d__eyebrow { color: var(--gold-soft, #f1d58a); letter-spacing: .18em; text-transform: uppercase; font-size: .72rem; margin: 0 0 12px; }
+.hero3d__title h1 { font-family: var(--font-display); font-size: clamp(1.5rem, 2.7vw, 2.5rem); line-height: 1.08; letter-spacing: .02em; margin: 0; text-shadow: 0 4px 30px rgba(0, 0, 0, .8); background: linear-gradient(180deg, #ffffff, #c4cbd8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero3d__lead { color: #bcd2f0; font-size: clamp(.95rem, 1.2vw, 1.1rem); line-height: 1.55; margin: 16px 0 22px; max-width: 46ch; }
+.hero3d__actions { gap: 12px; flex-wrap: wrap; }
+.hero3d__cta { box-shadow: 0 0 0 0 rgba(90, 190, 255, .6); animation: hero-pulse 3.2s ease-out infinite; }
+@keyframes hero-pulse { 0% { box-shadow: 0 0 0 0 rgba(90, 190, 255, .55); } 70%, 100% { box-shadow: 0 0 0 16px rgba(90, 190, 255, 0); } }
+.hero3d__status { color: #ffd88a; font-size: .85rem; min-height: 1.2em; margin: 12px 0 0; }
+.hero3d__cue { position: absolute; z-index: 6; left: 50%; bottom: 22px; translate: -50% 0; display: grid; justify-items: center; gap: 6px; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: #c9d1e0; }
+.hero3d__cue i { width: 1px; height: 34px; background: linear-gradient(#c9d1e0, transparent); animation: hero-cue 2s ease-in-out infinite; transform-origin: top; }
+@keyframes hero-cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+.hero3d__note { position: absolute; z-index: 6; left: clamp(20px, 4.5vw, 72px); bottom: 20px; margin: 0; max-width: min(300px, 22vw); font-size: .72rem; color: #aab4c8; }
+
+.hero3d__stars { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; animation: hero-twinkle 6s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes hero-twinkle { from { opacity: .7; } to { opacity: 1; } }
+.hero3d__clouds2 { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.hero3d__cl { position: absolute; left: 0; width: 200%; background-repeat: repeat-x; background-size: 50% 100%; mix-blend-mode: screen; will-change: transform; filter: blur(1px); }
+.hero3d__cl--a { top: 2%; height: 38%; opacity: .5; animation: cloud-drift-x 170s linear infinite; translate: calc(var(--mx, 0) * 18px) calc(var(--my, 0) * 6px); }
+.hero3d__cl--b { top: 50%; height: 46%; opacity: .42; animation: cloud-drift-x 115s linear infinite reverse; translate: calc(var(--mx, 0) * -26px) calc(var(--my, 0) * -10px); }
+
+/* the figure floats above a soft ground shadow that breathes with him */
+.hero3d__shadow { position: absolute; z-index: 2; border-radius: 50%; pointer-events: none; transform-origin: 50% 50%; filter: blur(9px); will-change: transform, opacity;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, .9) 30%, rgba(170, 190, 225, .3) 52%, rgba(170, 190, 225, .1) 66%, transparent 76%); }  /* dark core, faint lit rim: reads as a shadow on black */
+.hero3d__bob { width: 100%; height: 100%; }
+.hero3d__hit { position: absolute; inset: 0; z-index: 5; pointer-events: none; touch-action: pan-y; }
+.hero3d__hit.is-over { cursor: grab; } .hero3d__hit.is-drag { cursor: grabbing; }
+
+.hero3d__cards { z-index: 7; opacity: var(--c, 0); transform: translate3d(0, calc((1 - var(--c, 0)) * 24px), 0); will-change: opacity, transform; padding-bottom: 104px; }
+.hero3d__cards[hidden] { display: none; }
+.hero3d__cards > div { max-height: 100%; overflow: auto; scrollbar-width: thin; }
+.hero3d__dock { position: absolute; z-index: 8; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(720px, calc(100% - 36px)); pointer-events: none; }
+.hero3d__dock[hidden] { display: none; }
+.hero3d__dock .ticker, .hero3d__dock .stage__hud { position: static; transform: none; left: auto; right: auto; bottom: auto; margin: 0; pointer-events: auto; max-width: 100%; }
+.hero3d__dock .ticker { width: 100%; }
+
+.pinlabel { position: absolute; z-index: 5; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .3s; font-size: .72rem; white-space: nowrap; padding: 2px 7px; border-radius: 999px; background: rgba(6, 20, 50, .7); border: 1px solid rgba(255, 215, 120, .6); color: #fff1c9; }
+.pinlabel.is-on { opacity: 1; } .pinlabel em { font-style: normal; color: #bfe6ff; }
+
+/* tablets + phones: the cards become a sheet under the Earth */
+@media (max-width: 1099px) {
+  .hero3d__title { left: 18px; right: 18px; top: 9%; translate: 0 0; width: auto; }
+  .hero3d__lead { margin: 10px 0 14px; } .hero3d__title h1 { font-size: clamp(1.6rem, 7vw, 2.3rem); }
+  .hero3d__note { max-width: calc(100% - 36px); left: 18px; bottom: 12px; } .hero3d__cue { display: none; }
+  .hero3d .cards-layer.hero3d__cards { position: absolute; inset: 47% 0 0 0; display: grid; grid-template-columns: 1fr; grid-auto-rows: min-content; gap: 12px; padding: 8px 12px 120px; overflow: auto; pointer-events: auto; }
+  .hero3d__mid { display: none; } .hero3d__cards > div { overflow: visible; }
+}
+@media (max-width: 560px) { .hero3d__eyebrow { font-size: .62rem; } }
+
+/* modes */
+html[data-fx='low'] .hero3d__clouds, html[data-fx='static'] .hero3d__clouds { animation: none; }
+html[data-fx='low'] .hero3d__card.glass { backdrop-filter: none; background: rgba(8, 24, 60, .85); }
+html[data-fx='static'] .hero3d__cta, html[data-fx='static'] .hero3d__cue i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .hero3d__clouds, .hero3d__cta, .hero3d__cue i, .hero3d__glints i { animation: none !important; } .hero3d__glints { display: none; } }
+
+/* zoom control: a small pill under the Earth */
+.hero3d__zoom { position: absolute; z-index: 8; left: 50%; bottom: 96px; translate: -50% 0; display: flex; align-items: center; gap: 4px; padding: 5px 6px; border-radius: 999px; }
+.hero3d__zoom[hidden] { display: none; }
+.hero3d__zbtn { width: 34px; height: 34px; border-radius: 50%; border: 0; background: transparent; color: #f2f5fb; font: 600 1.05rem/1 var(--font); cursor: pointer; transition: background var(--t-fast), transform var(--t-fast); }
+.hero3d__zbtn:hover { background: rgba(255, 255, 255, .14); } .hero3d__zbtn:active { transform: scale(.92); }
+.hero3d__zoomval { min-width: 52px; text-align: center; font: 600 .78rem/1 var(--font); font-variant-numeric: tabular-nums; color: #dfe6f5; }
+.hero3d__zhint { padding: 0 12px 0 8px; font-size: .72rem; color: #aab4c8; white-space: nowrap; border-left: 1px solid rgba(255, 255, 255, .14); margin-left: 4px; }
+@media (max-width: 1099px) { .hero3d__zhint { display: none; } .hero3d__zoom { bottom: auto; top: 12px; right: 12px; left: auto; translate: none; flex-direction: column; border-radius: 22px; } }

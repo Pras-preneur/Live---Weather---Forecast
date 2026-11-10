@@ -25,7 +25,7 @@ export function emptyState(title, text, action) {
 export function errorView(err, retry) {
   const msg = err?.message || 'Something went wrong.';
   return h('div', { class: 'page page--narrow' }, h('div', { class: 'glass card empty', role: 'alert' },
-    icon('alert', 28), h('h3', { text: 'We couldn’t load this page' }), h('p', { text: msg }),
+    icon('alert', 28), h('h1', { class: 'empty__h', text: 'We couldn’t load this page' }), h('p', { text: msg }),
     h('button', { class: 'btn btn--primary', type: 'button', onClick: retry, text: 'Try again' })));
 }
 

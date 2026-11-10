@@ -80,6 +80,17 @@ describe('health & docs', () => {
 });
 
 describe('auth', () => {
+  test('login remember=false sets a session cookie (no Expires); default persists', async () => {
+    await api.post('/api/v1/auth/register').send({ name: 'Rem Ember', email: 'rem@example.com', password: 'goodpass1' });
+    const short = await api.post('/api/v1/auth/login').send({ email: 'rem@example.com', password: 'goodpass1', remember: false });
+    assert.equal(short.status, 200);
+    const c1 = [].concat(short.headers['set-cookie']).find((c) => c.startsWith('wip_rt='));
+    assert.ok(c1 && !/expires=/i.test(c1), c1);
+    const long = await api.post('/api/v1/auth/login').send({ email: 'rem@example.com', password: 'goodpass1' });
+    const c2 = [].concat(long.headers['set-cookie']).find((c) => c.startsWith('wip_rt='));
+    assert.match(c2, /expires=/i);
+  });
+
   test('register, duplicate, login, me', async () => {
     const { token, user } = await register('asha@example.com', 'Asha');
     assert.equal(user.role, 'user');

@@ -20,9 +20,9 @@ const getDummyHash = async () => (dummyHash ||= await bcrypt.hash('timing-equali
 const LOCATION_FIELDS = 'code name nameHi type stateCode point hazardTags';
 
 /** Create access + refresh tokens, record the session, set the cookie. */
-async function issueSession(user, req, res) {
+async function issueSession(user, req, res, { remember = true } = {}) {
   const accessToken = signAccessToken(user);
-  const refresh = signRefreshToken(user);
+  const refresh = signRefreshToken(user, { remember });
   const now = Date.now();
 
   const sessions = (user.sessions || []).filter((s) => s.expiresAt.getTime() > now);
@@ -31,7 +31,7 @@ async function issueSession(user, req, res) {
   user.sessions = sessions.slice(-config.jwt.maxSessionsPerUser);
   await user.save();
 
-  res.cookie(REFRESH_COOKIE, refresh.token, refreshCookieOptions(refresh.expiresAt));
+  res.cookie(REFRESH_COOKIE, refresh.token, refreshCookieOptions(refresh.expiresAt, remember));
   return {
     accessToken,
     tokenType: 'Bearer',
@@ -65,7 +65,7 @@ export const register = asyncHandler(async (req, res) => {
 });
 
 export const login = asyncHandler(async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password, remember = true } = req.body;
   const user = await withSecrets(User.findOne({ email }));
   const valid = await bcrypt.compare(password, user?.passwordHash || (await getDummyHash()));
   if (!user || !valid) throw new ApiError(401, 'INVALID_CREDENTIALS', 'Incorrect email or password');
@@ -73,7 +73,7 @@ export const login = asyncHandler(async (req, res) => {
 
   user.lastLoginAt = new Date();
   await activity(user._id, 'login', 'Signed in', { ip: clientInfo(req).ip });
-  ok(res, await issueSession(user, req, res));
+  ok(res, await issueSession(user, req, res, { remember }));
 });
 
 // ---------------------------------------------------------------- refresh / logout
@@ -109,7 +109,7 @@ export const refresh = asyncHandler(async (req, res) => {
   }
 
   user.sessions.splice(idx, 1);
-  ok(res, await issueSession(user, req, res));
+  ok(res, await issueSession(user, req, res, { remember: claims.rem !== 0 })); // keep the user's choice across rotation
 });
 
 export const logout = asyncHandler(async (req, res) => {

@@ -1,0 +1,36 @@
+/* micro-interactions + page transitions */
+.btn, .icon-btn { position: relative; overflow: hidden; }
+.ripple { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 65%); transform: scale(0); opacity: .9; pointer-events: none; animation: ripple .65s ease-out forwards; }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+.is-magnet { transition: translate .12s ease-out; will-change: translate; }
+.btn--primary:hover { box-shadow: 0 0 0 1px rgba(150, 215, 255, .5), 0 8px 26px rgba(40, 120, 255, .45); }
+/* animated gradient border on focus-within / hover for glass cards that opt in */
+
+@property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes spin-ang { to { --ang: 360deg; } }
+.cursor-trail { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9998; }
+/* the orb: a luminous glow that follows the pointer; the real cursor stays visible on top of it */
+.cursor-orb { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 9999; opacity: 0; transition: opacity .25s; mix-blend-mode: screen; will-change: transform; }
+.cursor-orb i { position: absolute; border-radius: 50%; translate: -50% -50%; transition: width .28s var(--ease), height .28s var(--ease), opacity .28s, background .28s; }
+.cursor-orb__halo { width: 58px; height: 58px; background: radial-gradient(circle, rgba(255, 255, 255, .34) 0%, rgba(170, 200, 255, .16) 34%, rgba(110, 150, 255, .05) 62%, transparent 72%); }
+.cursor-orb__core { width: 7px; height: 7px; background: #fff; box-shadow: 0 0 10px 3px rgba(255, 255, 255, .75), 0 0 24px 8px rgba(150, 190, 255, .45); opacity: .9; }
+.cursor-orb.is-hover .cursor-orb__halo { width: 96px; height: 96px; background: radial-gradient(circle, rgba(255, 255, 255, .42) 0%, rgba(170, 205, 255, .22) 36%, rgba(110, 160, 255, .07) 62%, transparent 72%); }
+.cursor-orb.is-hover .cursor-orb__core { width: 11px; height: 11px; opacity: .55; }
+.cursor-orb.is-down .cursor-orb__halo { width: 38px; height: 38px; }
+.cursor-orb.is-pulse::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; translate: -50% -50%; border: 1.5px solid rgba(255, 255, 255, .8); animation: orb-pulse .7s ease-out forwards; }
+@keyframes orb-pulse { to { width: 120px; height: 120px; opacity: 0; border-width: .5px; } }
+/* glass cards: the hairline border and a faint inner light follow the pointer */
+.glass::before { transition: background .2s; }
+.glass:hover::before, .feat:hover::before, .lcard:hover::before { background: radial-gradient(220px circle at var(--sx, 50%) var(--sy, 50%), rgba(255, 255, 255, .9), rgba(150, 190, 255, .35) 45%, transparent 75%), var(--glass-lum); }
+.glass::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(320px circle at var(--sx, 50%) var(--sy, 50%), rgba(255, 255, 255, .07), transparent 70%); }
+.glass:hover::after { opacity: 1; }
+html[data-fx='low'] .glass::after, html[data-fx='static'] .glass::after, html[data-fx='low'] .cursor-orb, html[data-fx='static'] .cursor-orb { display: none; }
+/* page transition: opacity (+ small rise on ordinary pages) */
+.page-enter { animation: page-in .38s var(--ease) both; } .page-enter.home { animation-name: page-fade; }
+@keyframes page-in { from { opacity: 0; transform: translate3d(0, 14px, 0); } } @keyframes page-fade { from { opacity: 0; } }
+html[data-fx='static'] .page-enter, html[data-fx='static'] .ripple { animation: none; }
+html[data-fx='low'] .glass--glow:hover::before, html[data-fx='low'] .feat:hover::before, html[data-fx='low'] .lcard:hover::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { .page-enter, .ripple, .feat:hover::before, .lcard:hover::before { animation: none !important; } }
+/* forced-colors / high-contrast: keep focus and borders visible */
+@media (forced-colors: active) { .glass, .btn, .chip, .badge { border: 1px solid CanvasText; } .btn:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid Highlight; } .cursor-trail, .cursor-orb, .sky { display: none; } }

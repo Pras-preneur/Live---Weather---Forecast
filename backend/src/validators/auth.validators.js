@@ -3,7 +3,7 @@ import { email, password, objectId, shortText } from './common.js';
 
 export const register = { body: z.object({ name: shortText(80), email, password }).strict() };
 
-export const login = { body: z.object({ email, password: z.string().min(1).max(128) }).strict() };
+export const login = { body: z.object({ email, password: z.string().min(1).max(128), remember: z.boolean().optional() }).strict() };
 
 export const refresh = { body: z.object({ refreshToken: z.string().min(20).max(2000).optional() }).strip() };
 

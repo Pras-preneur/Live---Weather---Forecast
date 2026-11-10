@@ -1,19 +1,23 @@
 import { getState } from './state/store.js';
 import { isAdmin } from './services/auth.js';
 import { announce } from './utils/dom.js';
+import { hasEntered } from './utils/session.js';
 
 /** Hash router with lazy pages and guards. Page modules export `render(ctx)` -> Node | { el, destroy }. */
 export const ROUTES = [
   { path: '/', title: 'Home', crumbs: [], load: () => import('./pages/home.js'), stage: true },
   { path: '/map', title: 'Weather Map', crumbs: ['Weather Map'], load: () => import('./pages/map.js') },
+  { path: '/locations', title: 'Locations & Weather', crumbs: ['Locations'], load: () => import('./pages/locations.js') },
   { path: '/checklists', title: 'Checklists', crumbs: ['Checklists'], load: () => import('./pages/checklists.js') },
   { path: '/resources', title: 'Emergency Resources', crumbs: ['Resources'], load: () => import('./pages/resources.js') },
   { path: '/dashboard', title: 'My Dashboard', crumbs: ['Dashboard'], auth: true, load: () => import('./pages/dashboard.js') },
+  { path: '/account', title: 'My Account', crumbs: ['Account'], auth: true, load: () => import('./pages/account.js') },
+  { path: '/about', title: 'About', crumbs: ['About'], load: () => import('./pages/about.js') },
   { path: '/admin', title: 'Admin Panel', crumbs: ['Admin'], auth: true, admin: true, load: () => import('./pages/admin.js') },
-  { path: '/login', title: 'Sign in', crumbs: ['Sign in'], guestOnly: true, load: () => import('./pages/auth.js').then((m) => m.make('login')) },
-  { path: '/register', title: 'Create account', crumbs: ['Create account'], guestOnly: true, load: () => import('./pages/auth.js').then((m) => m.make('register')) },
-  { path: '/forgot', title: 'Forgot password', crumbs: ['Forgot password'], guestOnly: true, load: () => import('./pages/auth.js').then((m) => m.make('forgot')) },
-  { path: '/reset', title: 'Reset password', crumbs: ['Reset password'], guestOnly: true, load: () => import('./pages/auth.js').then((m) => m.make('reset')) },
+  { path: '/login', title: 'Sign in', crumbs: ['Sign in'], guestOnly: true, bare: true, load: () => import('./pages/auth.js').then((m) => m.make('login')) },
+  { path: '/register', title: 'Create account', crumbs: ['Create account'], guestOnly: true, bare: true, load: () => import('./pages/auth.js').then((m) => m.make('register')) },
+  { path: '/forgot', title: 'Forgot password', crumbs: ['Forgot password'], guestOnly: true, bare: true, load: () => import('./pages/auth.js').then((m) => m.make('forgot')) },
+  { path: '/reset', title: 'Reset password', crumbs: ['Reset password'], guestOnly: true, bare: true, load: () => import('./pages/auth.js').then((m) => m.make('reset')) },
 ];
 const NOT_FOUND = { path: '*', title: 'Page not found', crumbs: ['Not found'], load: () => import('./pages/notfound.js') };
 
@@ -48,8 +52,10 @@ export function startRouter({ outlet, onChange }) {
     const my = ++token;
     const { path, query } = parseHash();
     const route = resolve(path);
+    // First arrival at the bare site address by someone who is not signed in: show the entry (sign-in) screen once.
+    if (!getState().user && path === '/' && !location.hash && !hasEntered()) return navigate('/login');
     const redirect = guard(route, getState().user);
-    if (redirect) return navigate(redirect);
+    if (redirect) return navigate(redirect === '/login' && route.auth ? `/login?next=${encodeURIComponent(path)}` : redirect);
 
     current?.destroy?.();
     current = null;
@@ -67,6 +73,7 @@ export function startRouter({ outlet, onChange }) {
       const el = result instanceof Node ? result : result.el;
       current = result instanceof Node ? null : result;
       outlet.replaceChildren(el);
+      if (el.classList) { el.classList.remove('page-enter'); void el.offsetWidth; el.classList.add('page-enter'); }
       outlet.scrollTop = 0;
       announce(`${route.title} page loaded`);
     } catch (err) {

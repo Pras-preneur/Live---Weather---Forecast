@@ -157,7 +157,7 @@ export const openapiSpec = {
 
     // ---------- Auth
     '/auth/register': { post: op(['Auth'], 'Create an account', { status: 201, errs: [409], data: ref('AuthResult'), body: { type: 'object', required: ['name', 'email', 'password'], properties: { name: { type: 'string' }, email: { type: 'string' }, password: { type: 'string', description: '8-128 chars, a letter and a number' } } } }) },
-    '/auth/login': { post: op(['Auth'], 'Sign in', { errs: [401, 403], data: ref('AuthResult'), body: { type: 'object', required: ['email', 'password'], properties: { email: { type: 'string' }, password: { type: 'string' } } } }) },
+    '/auth/login': { post: op(['Auth'], 'Sign in', { errs: [401, 403], data: ref('AuthResult'), body: { type: 'object', required: ['email', 'password'], properties: { email: { type: 'string' }, password: { type: 'string' }, remember: { type: 'boolean', description: 'false = session cookie, short-lived refresh token' } } } }) },
     '/auth/refresh': { post: op(['Auth'], 'Rotate refresh token and get a new access token', { errs: [401], data: ref('AuthResult'), description: 'Reads the wip_rt cookie (or body.refreshToken). Reusing a rotated token revokes all sessions.', body: { type: 'object', properties: { refreshToken: { type: 'string' } } } }) },
     '/auth/logout': { post: op(['Auth'], 'Sign out this device', {}) },
     '/auth/logout-all': { post: op(['Auth'], 'Sign out of all devices', { auth: true }) },
