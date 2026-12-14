@@ -29,3 +29,7 @@ html[data-fx='low'] .arch__flow, html[data-fx='static'] .arch__flow { animation:
 .faq__panel > div { overflow: hidden; } .faq__panel p { margin: 0; padding: 0 18px 16px; color: var(--text-dim); line-height: 1.6; }
 .faq__item:not(.is-open) .faq__panel p { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .faq__panel, .faq__q i { transition: none; } }
+.arch__packet { fill: #ffe8a8; filter: drop-shadow(0 0 5px rgba(255, 220, 130, .95)); pointer-events: none; }
+.arch__node { animation: arch-in var(--dur-panel) var(--ease-out) both; } .arch__node:nth-of-type(2) { animation-delay: .08s; } .arch__node:nth-of-type(3) { animation-delay: .16s; } .arch__node:nth-of-type(4) { animation-delay: .24s; }
+@keyframes arch-in { from { opacity: 0; } }
+html[data-fx='static'] .arch__node { animation: none; } @media (prefers-reduced-motion: reduce) { .arch__node { animation: none; } }

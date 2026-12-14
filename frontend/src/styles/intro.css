@@ -1,0 +1,8 @@
+/* Opening film over the app, then it fades into the sign-in page. */
+.intro { position: fixed; inset: 0; z-index: 9999; background: #02040c; overflow: hidden; cursor: pointer; }
+.intro__video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block; }
+.intro__cap { position: absolute; left: 0; right: 0; bottom: 9vh; text-align: center; margin: 0; font-family: var(--font-display, Georgia, serif); letter-spacing: .26em; text-transform: uppercase; font-size: clamp(.78rem, 1.5vw, 1rem); color: #f6dfa4; text-shadow: 0 2px 18px rgba(0, 0, 0, .8); pointer-events: none; opacity: 0; transform: translateY(8px); transition: opacity .8s ease, transform .8s ease; }
+.intro__cap.on { opacity: 1; transform: none; }
+.intro__skip { position: absolute; top: 18px; right: 18px; padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .35); background: rgba(8, 14, 34, .55); color: #fff; font: inherit; font-size: .9rem; cursor: pointer; backdrop-filter: blur(6px); }
+.intro__skip:hover, .intro__skip:focus-visible { background: rgba(60, 110, 255, .55); outline: 2px solid #f6dfa4; outline-offset: 2px; }
+html.is-intro body { overflow: hidden; }

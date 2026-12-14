@@ -41,8 +41,10 @@ app = FastAPI(title="Weather Preparedness AI Service", version="0.6.0", lifespan
 
 
 def require_token(x_service_token: str | None = Header(default=None)) -> None:
-    """If AI_SERVICE_TOKEN is set, callers (the Node API) must present it. Constant-time compare."""
+    """Callers (the Node API) must present AI_SERVICE_TOKEN. It is optional only outside production."""
     expected = os.getenv("AI_SERVICE_TOKEN")
+    if not expected and os.getenv("APP_ENV") == "production":
+        raise HTTPException(status_code=503, detail="AI_SERVICE_TOKEN is not configured")
     if expected and not (x_service_token and secrets.compare_digest(x_service_token, expected)):
         raise HTTPException(status_code=401, detail="Invalid or missing service token")
 

@@ -97,7 +97,7 @@ export const openapiSpec = {
         type: 'object',
         properties: {
           accessToken: { type: 'string' }, tokenType: { type: 'string', example: 'Bearer' }, expiresIn: { type: 'string', example: '15m' },
-          refreshToken: { type: 'string', description: 'Also set as httpOnly cookie wip_rt' }, refreshTokenExpiresAt: { type: 'string', format: 'date-time' }, user: ref('User'),
+          refreshToken: { type: 'string', description: 'Non-browser clients only (send X-Token-Delivery: body). Browsers use the httpOnly cookie wip_rt' }, refreshTokenExpiresAt: { type: 'string', format: 'date-time' }, user: ref('User'),
         },
       },
       Location: {
@@ -161,7 +161,7 @@ export const openapiSpec = {
     '/auth/refresh': { post: op(['Auth'], 'Rotate refresh token and get a new access token', { errs: [401], data: ref('AuthResult'), description: 'Reads the wip_rt cookie (or body.refreshToken). Reusing a rotated token revokes all sessions.', body: { type: 'object', properties: { refreshToken: { type: 'string' } } } }) },
     '/auth/logout': { post: op(['Auth'], 'Sign out this device', {}) },
     '/auth/logout-all': { post: op(['Auth'], 'Sign out of all devices', { auth: true }) },
-    '/auth/forgot-password': { post: op(['Auth'], 'Request a password reset link', { description: 'Always 200. In non-production, the reset link is returned as devResetUrl until SMTP is configured.', body: { type: 'object', required: ['email'], properties: { email: { type: 'string' } } } }) },
+    '/auth/forgot-password': { post: op(['Auth'], 'Request a password reset link', { description: 'Always 200. With DEV_RESET_LINK=true outside production, the reset link is returned as devResetUrl when SMTP is not configured.', body: { type: 'object', required: ['email'], properties: { email: { type: 'string' } } } }) },
     '/auth/reset-password': { post: op(['Auth'], 'Set a new password with a reset token', { body: { type: 'object', required: ['token', 'password'], properties: { token: { type: 'string' }, password: { type: 'string' } } } }) },
     '/auth/me': {
       get: op(['Auth'], 'Current user profile', { auth: true, data: ref('User') }),

@@ -28,7 +28,7 @@
 .stat dd { margin: 0; font-weight: 600; }
 .alerts { display: grid; gap: 10px; margin-bottom: 10px; }
 .chart { margin: 0; }
-.chart figcaption { color: var(--gold); font-weight: 600; margin-bottom: 6px; font-family: 'Poppins', var(--font); font-size: .95rem; }
+.chart figcaption { color: var(--gold); font-weight: 600; margin-bottom: 6px; font-family: var(--font-display); font-size: .95rem; }
 .legend { display: flex; gap: 14px; font-size: .78rem; color: var(--text-dim); margin-top: 4px; flex-wrap: wrap; }
 .lg::before { content: ''; display: inline-block; width: 12px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
 .lg--hi::before { background: var(--amber); } .lg--lo::before { background: var(--cyan); } .lg--rain::before { background: var(--primary); height: 10px; }
@@ -46,3 +46,13 @@ th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--bord
 .lcard__sum { display: flex; align-items: center; gap: 6px; } .lcard__sum svg { color: var(--cyan); flex: none; }
 .lcard__stats span { display: inline-flex; align-items: center; gap: 4px; } .lcard__stats svg { color: var(--text-faint); }
 .kpi__ic { color: var(--cyan); display: inline-grid; }
+
+/* ---- 3D India relief map ---- */
+.imap { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r-md, 14px); background: radial-gradient(ellipse at 50% 55%, rgba(18, 30, 56, .55), rgba(2, 4, 10, .2) 70%); touch-action: none; }
+.imap__gl, .imap__over { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.imap__gl { cursor: grab; }
+.imap__over { pointer-events: none; }
+.imap__hint { position: absolute; left: 12px; bottom: 10px; font-size: .72rem; color: var(--text-dim); background: rgba(0, 0, 0, .45); padding: 4px 9px; border-radius: 999px; pointer-events: none; backdrop-filter: blur(6px); }
+.imap__note { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-dim); font-size: .9rem; pointer-events: none; }
+.imap__gl { -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent); mask-composite: intersect; }

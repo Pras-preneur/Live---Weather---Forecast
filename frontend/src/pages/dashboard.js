@@ -1,3 +1,4 @@
+import { pageHead, revealOnScroll } from '../animations/pageMotion.js';
 import { icon } from '../icons.js';
 import { h, mount, prefersReducedMotion } from '../utils/dom.js';
 import { getState } from '../state/store.js';
@@ -97,9 +98,10 @@ export async function render() {
   if (placeOpts.length) loadWx(placeOpts[0]);
   else mount(wxSlot, h('div', { class: 'glass card' }, emptyState('Choose a place', 'Set a home location or save a place and its live weather and hazard risk will appear here.', h('a', { class: 'btn btn--primary', href: '#/locations', text: 'Browse locations' }))));
 
-  mount(root, h('div', { class: 'page-head' }, h('h1', { text: `Hello, ${name}` }), h('p', { text: 'Your preparedness at a glance.' })),
+  mount(root, pageHead('DASHBOARD // OPERATOR STATUS', `Hello, ${name}`, 'Your preparedness at a glance.'),
     h('div', { class: 'dash-top' }, scoreCard, h('div', { class: 'stack' }, kpis, rings)), wxHead, wxSlot,
     h('div', { class: 'grid dash-grid' }, hazardCard, nextCard, placesCard, actCard));
   countUp(root.querySelector('.dash-big'), sum.score, { reduced, suffix: '%' });
-  return { el: root, destroy() { alive = false; ctl.abort(); } };
+  const offRv = revealOnScroll(root, '.dash-top .glass, .dash-grid > .glass, .dash-top .stack > *');
+  return { el: root, destroy() { alive = false; ctl.abort(); offRv(); } };
 }

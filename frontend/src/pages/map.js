@@ -6,6 +6,7 @@ import { analyze } from '../services/analysis.js';
 import { riskPanel } from '../components/risk.js';
 import { explainPanel } from '../components/explain.js';
 import { createFlatMap } from '../map/flatmap.js';
+import { createIndiaMap } from '../map/india3d.js';
 import { dailyChart, hourlyChart } from '../components/charts.js';
 import { skeleton, toast } from '../components/misc.js';
 import { weatherIcon } from '../icons.js';
@@ -15,7 +16,7 @@ import { hazardLabel } from '../utils/format.js';
 const LEVEL_SYMBOL = { Moderate: '▲', High: '◆', Severe: '⬣' };
 
 export async function render() {
-  let layer = 'temperature', ov = null, ctl = null, alive = true, fseq = 0, ctrl = null;
+  let layer = 'temperature', ov = null, ctl = null, alive = true, fseq = 0, ctrl = null, view3d = true, allLocs = [];
   const mapHost = h('div', { class: 'wmap__canvas' });
   const legend = h('div', { class: 'wmap__legend', 'aria-hidden': 'true' });
   const status = h('div', { class: 'card__sub', role: 'status', 'aria-live': 'polite' });
@@ -25,7 +26,8 @@ export async function render() {
   const layerBtns = Object.entries(LAYERS).map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(k === layer), text: l.label, onClick: () => { layer = k; layerBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(LAYERS)[i] === k))); paintLayer(); } }));
   const locBtn = h('button', { class: 'btn', type: 'button', onClick: useMyLocation, text: 'Use my location' });
   const refresh = h('button', { class: 'btn btn--ghost', type: 'button', onClick: () => { loadOverview(); loadPanel(); }, text: 'Refresh' });
-  const controls = h('div', { class: 'wmap__controls' }, h('div', { class: 'seg', role: 'group', 'aria-label': 'Map layer' }, layerBtns), locBtn, refresh);
+  const viewBtns = [['3d', '3D relief'], ['flat', 'Flat map']].map(([k, label]) => h('button', { type: 'button', 'aria-pressed': String((k === '3d') === view3d), 'data-view': k, text: label, onClick: () => { view3d = k === '3d'; viewBtns.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === '3d') === view3d))); mountMap(); } }));
+  const controls = h('div', { class: 'wmap__controls' }, h('div', { class: 'seg', role: 'group', 'aria-label': 'Map layer' }, layerBtns), h('div', { class: 'seg', role: 'group', 'aria-label': 'Map view' }, viewBtns), locBtn, refresh);
 
   const root = h('div', { class: 'page wpage' },
     h('div', { class: 'page-head' }, h('h1', { text: 'Weather map & forecast' }),
@@ -99,10 +101,17 @@ export async function render() {
   }
 
   const unsub = subscribe((s, patch) => { if ('picked' in patch) { ctl?.setPicked(s.picked); loadPanel(); } });
-  ctl = createFlatMap(mapHost, { locations: [], onPick: ({ lat, lon, item }) => setState({ picked: item ? { kind: item.type, ...item } : { kind: 'point', lat, lon } }) });
-  if (getState().picked) ctl.setPicked(getState().picked);
+  const onPickMap = ({ lat, lon, item }) => setState({ picked: item ? { kind: item.type, ...item } : { kind: 'point', lat, lon } });
+  function mountMap() {
+    ctl?.destroy(); mapHost.replaceChildren();
+    ctl = (view3d && createIndiaMap(mapHost, { locations: allLocs, onPick: onPickMap, onFail: () => { if (!alive) return; view3d = false; viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view !== '3d'))); mountMap(); toast('The 3D view isn’t available on this device, so the flat map is shown.'); } }))
+      || createFlatMap(mapHost, { locations: allLocs, onPick: onPickMap });
+    if (getState().picked) ctl.setPicked(getState().picked);
+    paintLayer();
+  }
+  mountMap();
   paintPanel(getState().picked); loadOverview(); loadPanel();
-  loadAllLocations().then(({ states, districts }) => { if (alive) ctl.setLocations([...states, ...districts].map((l) => ({ ...l, lat: latOf(l), lon: lonOf(l) }))); }).catch(() => {});
+  loadAllLocations().then(({ states, districts }) => { if (alive) { allLocs = [...states, ...districts].map((l) => ({ ...l, lat: latOf(l), lon: lonOf(l) })); ctl.setLocations(allLocs); } }).catch(() => {});
 
   return { el: root, destroy() { alive = false; ctrl?.abort(); actrl?.abort(); unsub(); ctl?.destroy(); } };
 }

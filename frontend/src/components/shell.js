@@ -52,16 +52,18 @@ export function buildShell() {
       onClick: () => setState({ mapMode: getState().mapMode === '2d' ? '3d' : '2d' }) }, icon(s.mapMode === '2d' ? 'cube' : 'flat'));
     const themeBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': s.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
       onClick: () => setState({ theme: getState().theme === 'dark' ? 'light' : 'dark' }) }, icon(s.theme === 'dark' ? 'sun' : 'moon'));
-    const lowFx = s.fxLive !== 'full';
-    const fxBtn = h('button', { class: 'icon-btn icon-btn--fx', type: 'button', 'aria-pressed': String(!lowFx), title: lowFx ? 'Visual effects: reduced' : 'Visual effects: full',
-      'aria-label': lowFx ? 'Turn on full visual effects' : 'Switch to low-power effects (fewer animations)',
-      onClick: () => setState({ fx: getState().fxLive === 'full' ? 'low' : 'full' }) }, icon('sparkle'));
+    const labels = { auto: 'Auto', full: 'High', low: 'Low' };
+    const nextFx = { auto: 'full', full: 'low', low: 'auto' }[s.fx] || 'auto';
+    const fxBtn = h('button', { class: 'icon-btn icon-btn--fx', type: 'button', 'aria-pressed': String(s.fxLive === 'full'),
+      title: `Visual quality: ${labels[s.fx]}${s.fx === 'auto' ? ` (now ${s.tier})` : ''}. Click for ${labels[nextFx]}.`,
+      'aria-label': `Visual quality: ${labels[s.fx]}. Switch to ${labels[nextFx]}`,
+      onClick: () => setState({ fx: nextFx }) }, icon('sparkle'), h('span', { class: 'fx-tag', 'aria-hidden': 'true', text: labels[s.fx] }));
     actions.replaceChildren(searchBox(), fxBtn, modeBtn, themeBtn, s.user ? avatarMenu(s.user) : h('a', { class: 'btn btn--primary', href: '#/login', text: 'Sign in' }));
   }
 
   const unsub = subscribe((s, patch) => {
     if ('sidebarOpen' in patch || 'user' in patch) renderSidebar();
-    if ('theme' in patch || 'user' in patch || 'mapMode' in patch || 'fxLive' in patch) {
+    if ('theme' in patch || 'user' in patch || 'mapMode' in patch || 'fxLive' in patch || 'fx' in patch || 'tier' in patch) {
       renderActions();
     }
     markActive();

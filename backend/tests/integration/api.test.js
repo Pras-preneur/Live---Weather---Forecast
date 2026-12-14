@@ -19,6 +19,7 @@ const cookieFrom = (res) => (res.headers['set-cookie'] || []).find((c) => c.star
 
 before(async () => {
   process.env.NODE_ENV = 'test';
+  process.env.DEV_RESET_LINK = 'true';
   process.env.LOG_LEVEL = 'error';
   process.env.JWT_SECRET = 'a'.repeat(64);
   process.env.JWT_REFRESH_SECRET = 'b'.repeat(64);

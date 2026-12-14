@@ -20,7 +20,7 @@ const getDummyHash = async () => (dummyHash ||= await bcrypt.hash('timing-equali
 const LOCATION_FIELDS = 'code name nameHi type stateCode point hazardTags';
 
 /** Create access + refresh tokens, record the session, set the cookie. */
-async function issueSession(user, req, res, { remember = true } = {}) {
+async function issueSession(user, req, res, { remember = true, tokenInBody = req.get('x-token-delivery') === 'body' } = {}) {
   const accessToken = signAccessToken(user);
   const refresh = signRefreshToken(user, { remember });
   const now = Date.now();
@@ -36,8 +36,8 @@ async function issueSession(user, req, res, { remember = true } = {}) {
     accessToken,
     tokenType: 'Bearer',
     expiresIn: config.jwt.accessTtl,
-    // Returned for non-browser clients; browsers should rely on the httpOnly cookie.
-    refreshToken: refresh.token,
+    // Only for non-browser clients. Browsers get the httpOnly cookie, so page scripts never see the token.
+    ...(tokenInBody ? { refreshToken: refresh.token } : {}),
     refreshTokenExpiresAt: refresh.expiresAt.toISOString(),
     user: user.toJSON(),
   };
@@ -109,7 +109,9 @@ export const refresh = asyncHandler(async (req, res) => {
   }
 
   user.sessions.splice(idx, 1);
-  ok(res, await issueSession(user, req, res, { remember: claims.rem !== 0 })); // keep the user's choice across rotation
+  // A cookie session never gets the token in the body, whatever headers are sent.
+  const tokenInBody = !req.cookies?.[REFRESH_COOKIE];
+  ok(res, await issueSession(user, req, res, { remember: claims.rem !== 0, tokenInBody })); // keep the user's choice across rotation
 });
 
 export const logout = asyncHandler(async (req, res) => {
@@ -180,8 +182,8 @@ export const changePassword = asyncHandler(async (req, res) => {
 /**
  * Always answers 200 with the same message so emails can't be enumerated.
  * With SMTP_HOST set the link is emailed. Without it:
- *  - non-production: the reset link is returned in the response (devResetUrl)
- *  - production: nothing is returned and a warning is logged (no token in logs)
+ *  - non-production with DEV_RESET_LINK=true: the reset link is returned in the response (devResetUrl)
+ *  - otherwise: nothing is returned and a warning is logged (no token in logs)
  */
 export const forgotPassword = asyncHandler(async (req, res) => {
   const generic = { message: 'If an account exists for that email, a reset link has been sent.' };
@@ -198,7 +200,7 @@ export const forgotPassword = asyncHandler(async (req, res) => {
     if (!sent) logger.warn(`Password reset email for user ${user._id} could not be delivered`);
     return ok(res, generic); // same answer whether or not it was delivered
   }
-  if (config.isProd) {
+  if (config.isProd || !config.passwordReset.devLink) {
     logger.warn(`Password reset requested for user ${user._id}, but no email transport is configured`);
     return ok(res, generic);
   }

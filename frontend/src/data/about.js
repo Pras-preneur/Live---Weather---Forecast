@@ -31,7 +31,7 @@ export const SOURCES = [
 export const TEAM = [
   ['Your name here', 'Product and engineering'], ['Your name here', 'Design'], ['Your name here', 'Data and AI'],
 ];
-export const CREDITS = ['Three.js', 'Open-Meteo', 'scikit-learn, XGBoost, LightGBM', 'FastAPI', 'Express and Mongoose', 'NVIDIA Nemotron', 'Inter and Cinzel typefaces'];
+export const CREDITS = ['Three.js', 'Open-Meteo', 'scikit-learn, XGBoost, LightGBM', 'FastAPI', 'Express and Mongoose', 'NVIDIA Nemotron', 'Inter, Space Grotesk and JetBrains Mono typefaces'];
 
 export const FAQ = [
   ['Is this an official warning service?', 'No. It is advisory information only. Always follow official IMD / NDMA / local authority warnings.'],

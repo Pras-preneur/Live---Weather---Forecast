@@ -1,7 +1,6 @@
 import { getState } from './state/store.js';
 import { isAdmin } from './services/auth.js';
 import { announce } from './utils/dom.js';
-import { hasEntered } from './utils/session.js';
 
 /** Hash router with lazy pages and guards. Page modules export `render(ctx)` -> Node | { el, destroy }. */
 export const ROUTES = [
@@ -52,8 +51,6 @@ export function startRouter({ outlet, onChange }) {
     const my = ++token;
     const { path, query } = parseHash();
     const route = resolve(path);
-    // First arrival at the bare site address by someone who is not signed in: show the entry (sign-in) screen once.
-    if (!getState().user && path === '/' && !location.hash && !hasEntered()) return navigate('/login');
     const redirect = guard(route, getState().user);
     if (redirect) return navigate(redirect === '/login' && route.auth ? `/login?next=${encodeURIComponent(path)}` : redirect);
 

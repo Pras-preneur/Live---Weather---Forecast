@@ -23,10 +23,11 @@ export async function render() {
   const done = new Map(); // checklistId -> Set(keys)
   let lang = (() => { try { return localStorage.getItem('wip.lang') === 'hi' ? 'hi' : 'en'; } catch { return 'en'; } })();
   let groups = [];
+  const opened = new Set(); // hazards the reader has opened; survives a language change
 
   const t = (en, hi) => (lang === 'hi' ? hi : en);
 
-  const langSel = h('select', { id: 'cl-lang', 'aria-label': 'Language', onChange: (e) => { lang = e.target.value; paint(); } },
+  const langSel = h('select', { id: 'cl-lang', 'aria-label': 'Language', onChange: (e) => { lang = e.target.value; try { localStorage.setItem('wip.lang', lang); } catch { /* not remembered */ } paint(); } },
     h('option', { value: 'en', text: 'English', selected: lang === 'en' }), h('option', { value: 'hi', text: 'हिन्दी', selected: lang === 'hi' }));
 
   function pctOf(c) {
@@ -77,7 +78,7 @@ export async function render() {
   function hazardCard(g) {
     const act = g.urgency === 'act_now';
     const rh = h('div', { class: 'cl-ring' }); ringHosts.set(g.hazard, rh); mount(rh, ring(hazardPct(g), { size: 64 }));
-    return h('details', { class: 'glass cl-hazard', open: act || groups.indexOf(g) === 0, id: `hz-${g.hazard}` },
+    return h('details', { class: 'glass cl-hazard', open: opened.has(g.hazard), id: `hz-${g.hazard}`, onToggle: (e) => { if (e.target.open) opened.add(g.hazard); else opened.delete(g.hazard); } },
       h('summary', {}, rh,
         h('div', { class: 'cl-head' }, h('h2', { text: hazardLabel(g.hazard) }), h('div', { class: 'row' }, riskChip(g.level), act ? h('strong', { class: 'cl-act', text: t('Act now: start with the items marked “Do first”.', 'अभी कदम उठाएँ: “पहले करें” वाले काम से शुरू करें।') }) : null))),
       h('div', { class: 'cl-body' },

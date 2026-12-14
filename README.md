@@ -51,8 +51,7 @@ Optional: set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (10+ chars) in `.env` before `n
 ### With Docker
 
 ```bash
-docker compose up --build              # site :8080, backend :5000, ai-service :8000, using your .env at runtime
-docker compose --profile cache up      # also start Redis
+docker compose up --build              # site :8080, backend :5000; needs AI_SERVICE_TOKEN in .env
 ```
 
 `.env` is excluded from images via `.dockerignore`; containers read it through `env_file`.

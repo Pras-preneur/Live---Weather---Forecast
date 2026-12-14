@@ -1,0 +1,42 @@
+/* HUD chrome from references B and C: micro-labels, corner brackets, leader lines, scan bar.
+   Colour is --hud (cyan) with --electric flashes; green is never used here (it means "low risk"). */
+.hud-label { font-family: var(--font-mono); font-size: 11px; line-height: 1.4; letter-spacing: .14em; text-transform: uppercase; color: var(--hud); }
+.hud-label--dim { color: var(--text-faint); }
+.hud-id { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.hud-frame { position: relative; }
+.hud-frame::before, .hud-frame::after { content: ''; position: absolute; width: 14px; height: 14px; pointer-events: none; border: 1px solid var(--hud); opacity: .7; transition: opacity var(--dur-ui) var(--ease-ui), transform var(--dur-ui) var(--ease-ui); }
+.hud-frame::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.hud-frame::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; }
+.hud-frame:hover::before, .hud-frame:hover::after { opacity: 1; transform: scale(1.18); }
+.hud-rule { height: 1px; background: linear-gradient(90deg, var(--hud), transparent); opacity: .5; border: 0; }
+.hud-scan { position: relative; overflow: hidden; }
+.hud-scan::after { content: ''; position: absolute; left: 0; right: 0; height: 2px; top: -4px; background: linear-gradient(90deg, transparent, var(--electric), transparent); box-shadow: var(--glow-blue); opacity: 0; }
+.hud-scan.is-scanning::after { animation: hud-scan 1.6s var(--ease-scene) 1; }
+@keyframes hud-scan { 0% { top: -4px; opacity: 0; } 15% { opacity: .9; } 85% { opacity: .9; } 100% { top: 100%; opacity: 0; } }
+/* split-text reveal: <span class="split" style="--i:n"> */
+.reveal .split { display: inline-block; opacity: 0; transform: translate3d(0, .6em, 0); transition: opacity var(--dur-panel) var(--ease-out), transform var(--dur-panel) var(--ease-out); transition-delay: calc(var(--i, 0) * var(--stagger-text)); }
+.reveal.is-in .split { opacity: 1; transform: none; }
+/* glitch punctuation (reference C): stepped, short, used on transitions only */
+@keyframes glitch-slice { 0%, 100% { clip-path: inset(0 0 0 0); transform: none; } 20% { clip-path: inset(12% 0 62% 0); transform: translateX(-6px); } 40% { clip-path: inset(58% 0 14% 0); transform: translateX(7px); } 60% { clip-path: inset(30% 0 40% 0); transform: translateX(-3px); } 80% { clip-path: inset(74% 0 6% 0); transform: translateX(4px); } }
+.glitch-once { animation: glitch-slice .16s steps(1) 2; }
+@media (prefers-reduced-motion: reduce) { .reveal .split { opacity: 1; transform: none; transition: none; } .glitch-once, .hud-scan.is-scanning::after { animation: none; } .hud-frame::before, .hud-frame::after { transition: none; } }
+.icon-btn--fx { position: relative; }
+.fx-tag { position: absolute; right: -4px; bottom: -4px; padding: 0 4px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--hud); font: 500 9px/14px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; pointer-events: none; }
+
+/* ---- page header (animations/pageMotion.js pageHead) and scroll reveal ---- */
+.phead { display: grid; gap: 6px; justify-items: start; }
+.phead__kicker { color: var(--hud); opacity: .85; }
+.phead h1 .split { background: none; }
+.phead__rule { display: block; width: 0; height: 1px; background: linear-gradient(90deg, var(--hud), transparent); transition: width var(--dur-scene) var(--ease-out) .25s; }
+.phead.is-in .phead__rule { width: min(260px, 60%); }
+.phead .muted { opacity: 0; transform: translate3d(0, 10px, 0); transition: opacity var(--dur-panel) var(--ease-out) .45s, transform var(--dur-panel) var(--ease-out) .45s; }
+.phead.is-in .muted { opacity: 1; transform: none; }
+.rv { opacity: 0; transform: translate3d(0, 22px, 0) scale(.985); transition: opacity var(--dur-panel) var(--ease-out), transform var(--dur-panel) var(--ease-out); }
+.rv.rv-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } .phead__rule { width: min(260px, 60%); transition: none; } .phead .muted { opacity: 1; transform: none; transition: none; } }
+html[data-fx='static'] .rv, html[data-fx='static'] .phead .muted { opacity: 1; transform: none; transition: none; } html[data-fx='static'] .phead__rule { width: min(260px, 60%); transition: none; }
+
+/* ---- Low / Static mode: decorative infinite loops stop (they repaint every frame and add nothing but looks) ---- */
+html[data-fx='low'] .hero3d__stars, html[data-fx='low'] .hero3d__cl, html[data-fx='low'] .hero3d__cta, html[data-fx='low'] .hero3d__cue i,
+html[data-fx='low'] .zig__globe, html[data-fx='low'] .auth-planet__globe { animation: none !important; }
+html[data-fx='low'] .hero3d__stars { opacity: .7; }

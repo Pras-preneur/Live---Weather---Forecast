@@ -15,19 +15,33 @@
 .lcard__fc div { display: grid; gap: 2px; padding: 6px 2px; border-radius: 10px; background: rgba(120, 170, 255, .08); } .lcard__fc small { color: var(--text-dim); }
 .lcard__spark svg { width: 100%; height: 30px; }
 .lcard__more { justify-self: start; }
-/* animated weather scene behind the card content */
-.wscene { position: absolute; inset: 0 0 auto 0; height: 120px; overflow: hidden; opacity: .55; pointer-events: none; -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent); }
+/* themed animated weather scene behind the card content (layers from animations/pageMotion.js sceneSpec) */
+.wscene { position: absolute; inset: 0 0 auto 0; height: 130px; overflow: hidden; opacity: .7; pointer-events: none; -webkit-mask: linear-gradient(#000 40%, transparent); mask: linear-gradient(#000 40%, transparent); background: linear-gradient(180deg, rgba(70, 130, 255, .22), transparent); }
+.wscene.ws--night { background: linear-gradient(180deg, rgba(20, 24, 90, .5), transparent); }
+.wscene.ws--storm { background: linear-gradient(180deg, rgba(60, 30, 120, .45), transparent); } .wscene.ws--rain { background: linear-gradient(180deg, rgba(40, 90, 170, .35), transparent); }
 .wscene i { position: absolute; display: block; }
-.wscene__sun { right: 18px; top: 10px; width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle, #fff3b0, #ffc94a 55%, transparent 72%); display: none !important; animation: sun-pulse 5s ease-in-out infinite; }
-.wscene__cloud { right: 10px; top: 22px; width: 90px; height: 30px; border-radius: 30px; background: rgba(210, 228, 255, .75); box-shadow: 24px -10px 0 4px rgba(210, 228, 255, .75); display: none !important; animation: cloud-drift 14s ease-in-out infinite alternate; }
-.wscene__cloud--b { right: auto; left: 10px; top: 52px; transform: scale(.7); animation-duration: 19s; }
-.wscene__drops { inset: 0; display: none !important; background: repeating-linear-gradient(105deg, transparent 0 14px, rgba(160, 205, 255, .7) 14px 15px); background-size: 40px 40px; animation: rain-fall .7s linear infinite; }
-.wscene--clear .wscene__sun, .wscene--partly .wscene__sun { display: block !important; }
-.wscene--partly .wscene__cloud:not(.wscene__cloud--b), .wscene--cloud .wscene__cloud, .wscene--rain .wscene__cloud, .wscene--storm .wscene__cloud, .wscene--snow .wscene__cloud { display: block !important; }
-.wscene--rain .wscene__drops, .wscene--storm .wscene__drops { display: block !important; } .wscene--storm { background: rgba(40, 20, 90, .35); } .wscene--snow .wscene__drops { display: block !important; background: radial-gradient(circle, #fff 1px, transparent 1.5px) 0 0 / 22px 22px; animation-duration: 3s; }
-@keyframes sun-pulse { 50% { transform: scale(1.12); opacity: .85; } } @keyframes cloud-drift { to { transform: translateX(-18px); } } @keyframes rain-fall { to { background-position: -10px 40px; } }
+.ws__sun { right: 22px; top: 12px; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle, #fff6c4 0 28%, #ffc94a 52%, rgba(255, 201, 74, 0) 72%); animation: ws-pulse 5s ease-in-out infinite; }
+.ws__sun::after { content: ''; position: absolute; inset: -26px; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 224, 140, .35) 0 6deg, transparent 6deg 24deg); -webkit-mask: radial-gradient(circle, transparent 30%, #000 40%, transparent 70%); mask: radial-gradient(circle, transparent 30%, #000 40%, transparent 70%); animation: ws-spin 40s linear infinite; }
+.ws__moon { right: 26px; top: 14px; width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #cfd8ff 60%, #8c9be0); box-shadow: 0 0 24px 6px rgba(190, 205, 255, .35); }
+.ws__moon::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: rgba(20, 26, 90, .9); transform: translate(9px, -4px) scale(.85); }
+.ws__stars { inset: 0; background: radial-gradient(1.2px 1.2px at 12% 30%, #fff, transparent), radial-gradient(1px 1px at 38% 18%, #fff, transparent), radial-gradient(1.4px 1.4px at 62% 44%, #fff, transparent), radial-gradient(1px 1px at 80% 20%, #fff, transparent), radial-gradient(1px 1px at 25% 62%, #fff, transparent), radial-gradient(1.2px 1.2px at 90% 58%, #fff, transparent); animation: ws-twinkle 3.6s ease-in-out infinite alternate; }
+.ws__cloud { height: 26px; border-radius: 26px; background: rgba(215, 230, 255, .8); box-shadow: 22px -9px 0 3px rgba(215, 230, 255, .8); animation: ws-drift 15s ease-in-out infinite alternate; }
+.ws__cloud--0 { width: 84px; right: 14px; top: 26px; } .ws__cloud--1 { width: 64px; left: 12px; top: 50px; opacity: .7; animation-duration: 20s; } .ws__cloud--2 { width: 70px; left: 42%; top: 16px; opacity: .55; animation-duration: 24s; animation-direction: alternate-reverse; }
+.ws--rain .ws__cloud, .ws--storm .ws__cloud { background: rgba(130, 150, 190, .85); box-shadow: 22px -9px 0 3px rgba(130, 150, 190, .85); }
+.ws__fog { inset: 20px -20px 0; background: repeating-linear-gradient(0deg, rgba(220, 230, 245, .35) 0 10px, transparent 10px 26px); filter: blur(5px); animation: ws-drift 12s ease-in-out infinite alternate; }
+.ws__drop { top: -10px; width: 1.5px; height: 14px; background: linear-gradient(transparent, rgba(170, 210, 255, .9)); transform: rotate(12deg); animation: ws-rain var(--d, .7s) linear infinite; animation-delay: var(--o, 0s); }
+.ws__flake { top: -6px; width: 4px; height: 4px; border-radius: 50%; background: #fff; animation: ws-snow var(--d, 4s) linear infinite; animation-delay: var(--o, 0s); }
+.ws__bolt { inset: 0; background: radial-gradient(60% 80% at 55% 0, rgba(235, 225, 255, .9), transparent 70%); opacity: 0; animation: ws-bolt 6s steps(1, end) infinite; }
+@keyframes ws-pulse { 50% { transform: scale(1.1); opacity: .88; } } @keyframes ws-spin { to { transform: rotate(360deg); } }
+@keyframes ws-twinkle { from { opacity: .4; } to { opacity: 1; } } @keyframes ws-drift { to { transform: translateX(-16px); } }
+@keyframes ws-rain { to { transform: translate(-14px, 150px) rotate(12deg); } } @keyframes ws-snow { to { transform: translate(14px, 150px); } }
+@keyframes ws-bolt { 0%, 78%, 82%, 100% { opacity: 0; } 79%, 81% { opacity: 1; } }
 html[data-fx='low'] .wscene *, html[data-fx='static'] .wscene *, html[data-fx='static'] .lcard { animation: none !important; }
+html[data-fx='low'] .ws__drop, html[data-fx='low'] .ws__flake { display: none; }
 @media (prefers-reduced-motion: reduce) { .wscene *, .lcard { animation: none !important; transition: none; transform: none; } }
+/* glare that follows the pointer */
+.lcard::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: 0; transition: opacity var(--dur-ui, .24s); background: radial-gradient(260px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, .13), transparent 60%); }
+.lcard:hover::after { opacity: 1; }
 /* detail side panel */
 .loc__panel { position: fixed; z-index: 90; right: 12px; top: 76px; bottom: 12px; width: min(420px, calc(100vw - 24px)); overflow: auto; padding: 18px; display: grid; gap: 12px; align-content: start; background: var(--glass-strong); animation: panel-in .3s var(--ease); }
 .loc__panel[hidden] { display: none; }

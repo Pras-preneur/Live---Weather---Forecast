@@ -3,22 +3,21 @@
  * own duration, delay and amplitude so nothing moves in lockstep. Pure CSS animation (GPU transform), so it costs
  * almost nothing; it is switched off by prefers-reduced-motion and in low-power mode (see tokens.css).
  *
- *   <div data-float>            default (about 6px)
- *   <div data-float="soft">     3px, slower
- *   <div data-float="big">      10px
+ *   <div data-float>            default (6–10px)
+ *   <div data-float="soft">     softer
+ *   <div data-float="big">      larger
  * Parallax: data-parallax="1|2|3" shifts the element with the pointer (depth 1 = subtle, 3 = strong).
  */
-const AMP = { soft: [2, 4], big: [8, 12] };
+import { floatParams } from './motion.js';
 const seen = new WeakSet();
 
 function setup(el, i) {
   if (seen.has(el)) return;
   seen.add(el);
-  const [lo, hi] = AMP[el.dataset.float] || [4, 7];
-  const r = (a, b, salt = 0) => a + ((((Math.sin((i + salt) * 12.9898 + 1.7) * 43758.5453) % 1) + 1) % 1) * (b - a);
-  el.style.setProperty('--float-amp', `${r(lo, hi).toFixed(1)}px`);
-  el.style.setProperty('--float-dur', `${r(6, 10, 3).toFixed(1)}s`);
-  el.style.setProperty('--float-delay', `${(-r(0, 8, 7)).toFixed(1)}s`);
+  const { amp, dur, delay } = floatParams(i, { soft: el.dataset.float === 'soft', big: el.dataset.float === 'big' });
+  el.style.setProperty('--float-amp', `${amp.toFixed(1)}px`);
+  el.style.setProperty('--float-dur', `${dur.toFixed(1)}s`);
+  el.style.setProperty('--float-delay', `${delay.toFixed(1)}s`);
 }
 
 export function floatify(root = document) {

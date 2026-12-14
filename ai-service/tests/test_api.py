@@ -45,3 +45,10 @@ def test_explain_endpoint_falls_back_without_key(client, monkeypatch):
     assert r.status_code == 200 and r.json()["source"] == "template" and r.json()["whatToDo"]
     assert client.post("/api/v1/explain", json={**body, "language": "fr"}).status_code == 422
     assert client.post("/api/v1/explain", json={"analysis": {"overall": {"level": "Extreme", "hazard": "x"}, "hazards": []}}).status_code == 422
+
+
+def test_production_requires_token(client, monkeypatch):
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.delenv("AI_SERVICE_TOKEN", raising=False)
+    assert client.post("/api/v1/analyze", json=BODY).status_code == 503
+    assert client.get("/health").status_code == 200

@@ -1,4 +1,7 @@
+import { pageHead, revealOnScroll } from '../animations/pageMotion.js';
 import { h, mount, uniqueId } from '../utils/dom.js';
+import { flowPackets } from '../animations/pageMotion.js';
+import { createZigEarth } from '../components/zigEarth.js';
 import { STORY, MISSION, PRINCIPLES, NODES, EDGES, SOURCES, TEAM, CREDITS, FAQ } from '../data/about.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -25,7 +28,9 @@ function diagram() {
     g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(n.id); } });
     svg.append(g);
   }
-  return h('div', { class: 'glass arch' }, svg, info);
+  const box = h('div', { class: 'glass arch' }, svg, info);
+  box.dispose = () => {}; box.startFlow = () => { box.dispose(); box.dispose = flowPackets(svg, [...svg.querySelectorAll('.arch__line')]); };
+  return box;
 }
 
 function faq() {
@@ -39,20 +44,23 @@ function faq() {
 
 export async function render() {
   const root = h('div', { class: 'page about' });
+  const archBox = diagram();
   const sec = (id, title, ...kids) => h('section', { class: 'about__sec', 'aria-labelledby': id }, h('h2', { id, class: 'about__h reveal', text: title }), ...kids);
   mount(root,
-    h('div', { class: 'page-head' }, h('h1', { text: 'About' }), h('p', { class: 'muted', text: 'Why we built this, how it works and where the data comes from.' })),
+    pageHead('ABOUT // SYSTEM BRIEF', 'About', 'Why we built this, how it works and where the data comes from.'),
     sec('ab-story', 'Our story', ...STORY.map((p) => h('p', { class: 'about__p reveal', text: p }))),
     sec('ab-mission', 'Mission', h('blockquote', { class: 'glass about__mission reveal', text: MISSION }),
       h('div', { class: 'about__grid' }, PRINCIPLES.map(([t, d], i) => h('article', { class: 'glass card reveal', style: { '--i': i } }, h('h3', { text: t }), h('p', { class: 'muted', text: d }))))),
-    sec('ab-arch', 'How it fits together', diagram()),
+    sec('ab-arch', 'How it fits together', archBox),
     sec('ab-data', 'Data sources', h('ul', { class: 'about__list' }, SOURCES.map(([t, d, u]) => h('li', { class: 'glass reveal' }, u ? h('a', { href: u, target: '_blank', rel: 'noopener noreferrer', text: t }) : h('strong', { text: t }), h('span', { class: 'muted', text: d }))))),
     sec('ab-team', 'Team and credits', h('div', { class: 'about__grid' }, TEAM.map(([n, r]) => h('article', { class: 'glass card reveal' }, h('h3', { text: n }), h('p', { class: 'muted', text: r })))),
       h('p', { class: 'muted about__credits', text: `Built with ${CREDITS.join(', ')}.` })),
     sec('ab-faq', 'Frequently asked questions', faq()),
     h('p', { class: 'foot__disc', text: 'Advisory information only. Always follow official IMD / NDMA / local authority warnings.' }));
+  const zig = createZigEarth([...root.querySelectorAll('.about__sec')]); root.prepend(zig.el); zig.start();
   // reveal on scroll
   const items = root.querySelectorAll('.reveal'); let io = null;
   if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) { io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 }); items.forEach((n) => io.observe(n)); } else items.forEach((n) => n.classList.add('in'));
-  return { el: root, destroy() { io?.disconnect(); } };
+  archBox.startFlow();
+  return { el: root, destroy() { io?.disconnect(); zig.destroy(); archBox.dispose(); } };
 }

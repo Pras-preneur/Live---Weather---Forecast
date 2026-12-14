@@ -9,8 +9,17 @@
 .auth-tilt { transform: perspective(900px) rotateY(calc(var(--mx, 0) * 5deg)) rotateX(calc(var(--my, 0) * -4deg)); transition: transform .25s ease-out; transform-style: preserve-3d; }
 
 .auth-card { padding: 26px 26px 20px; background: rgba(8, 16, 38, 0.62); }
-.auth-card--swap { animation: auth-swap .38s var(--ease); }
-@keyframes auth-swap { from { opacity: .35; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+.auth-card--swap { animation: auth-swap .55s var(--ease); transform-origin: 50% 50%; }
+@keyframes auth-swap { 0% { opacity: .2; transform: perspective(1000px) rotateY(-78deg) scale(.96); } 100% { opacity: 1; transform: none; } }
+.auth-card--pre { opacity: 0; visibility: hidden; }
+.auth-rise { animation: auth-rise var(--dur-panel) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 45ms + 240ms); }
+@keyframes auth-rise { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
+.auth-kicker { text-align: center; margin-bottom: 8px; }
+.auth-hud { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.auth-hud__tl { position: absolute; left: 20px; top: 20px; display: grid; gap: 2px; }
+.auth-hud__br { position: absolute; right: 20px; bottom: 20px; display: grid; gap: 2px; text-align: right; }
+@media (max-width: 700px) { .auth-hud { display: none; } }
+@media (prefers-reduced-motion: reduce) { .auth-rise { animation: none; } }
 .auth-card--leaving { animation: auth-leave .95s cubic-bezier(.5, 0, .9, .4) forwards; pointer-events: none; }
 @keyframes auth-leave { 0% { transform: none; opacity: 1; } 60% { opacity: .9; } 100% { transform: scale(1.35); opacity: 0; filter: blur(6px); } }
 
@@ -67,3 +76,8 @@
 html[data-fx='low'] .auth-planet__globe[data-ready='true'], html[data-fx='static'] .auth-planet__globe[data-ready='true'] { animation-duration: 400s; }
 @media (prefers-reduced-motion: reduce) { .auth-planet__globe[data-ready='true'] { animation: none; } .auth-card--leaving { animation: none; opacity: 0; transition: opacity .2s; } .auth-tilt { transform: none; } }
 [data-theme='light'] .auth-card { background: var(--glass-strong); }
+
+/* Solar-system video behind the sign-in card (the CSS planet is only the fallback) */
+.auth-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; object-position: 75% 50%; pointer-events: none; }
+.auth-scene:not(.auth-scene--novideo) .auth-planet { display: none; }
+@media (max-width: 700px) { .auth-video { opacity: .6; } }

@@ -1,0 +1,22 @@
+/* Zig-zag Earth: a zero-height sticky box at the top of the page; the Earth rides inside it. */
+.zig { position: sticky; top: 0; height: 0; z-index: 0; pointer-events: none; opacity: 0; }
+.zig__ball { position: absolute; top: calc(var(--vh, 700px) * 0.5); left: 0; width: clamp(220px, 40vmin, 420px); aspect-ratio: 1; transform: translate(calc(var(--zx, 20%) - 50%), calc(-50% + var(--zy, 0px))) rotate(var(--zr, 0deg)); will-change: transform; }
+.zig__globe { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 35% 30%, #1d5fb4, #0a2a5e 60%, #061633); }
+.zig__globe[data-ready='true'] { background-image: var(--tex); background-size: 200% 100%; background-repeat: repeat-x; animation: planet-spin 90s linear infinite; }
+.zig__shade { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, .22), transparent 38%), radial-gradient(circle at 72% 78%, rgba(0, 0, 0, .7), transparent 62%); box-shadow: inset -14px -16px 38px rgba(0, 4, 20, .75); }
+.zig__glow { position: absolute; inset: -6%; border-radius: 50%; box-shadow: 0 0 46px 8px rgba(56, 150, 255, .4), inset 0 0 28px rgba(110, 190, 255, .3); }
+.zig-sec { position: relative; z-index: 1; }
+@media (min-width: 900px) {
+  .zig-sec.zig-l { padding-left: 34%; } .zig-sec.zig-r { padding-right: 34%; }
+  .page.about .zig-sec.zig-l { padding-left: 34%; } .page.about .zig-sec.zig-r { padding-right: 34%; }
+}
+@media (max-width: 899px) { .zig__ball { width: 150px; opacity: .45; } }
+html[data-fx='low'] .zig__globe[data-ready='true'], html[data-fx='static'] .zig__globe[data-ready='true'] { animation-duration: 300s; }
+@media (prefers-reduced-motion: reduce) { .zig__globe[data-ready='true'] { animation: none; } }
+html[data-theme='light'] .zig__glow { box-shadow: 0 0 30px 4px rgba(56, 120, 220, .3); }
+
+/* the live Earth (same renderer as the home hero) replaces the painted globe when WebGL is available */
+.zig__gl { position: absolute; inset: 0; pointer-events: none; } .zig__gl canvas { position: absolute; left: 0; top: 0; }
+.zig__ball[data-gl='1'] .zig__globe, .zig__ball[data-gl='1'] .zig__shade, .zig__ball[data-gl='1'] .zig__glow { opacity: 0; }
+html[data-fx='static'] .zig__ball, html[data-fx='low'] .zig__ball { --zr: 0deg; --zy: 0px; }
+@media (prefers-reduced-motion: reduce) { .zig__ball { --zr: 0deg !important; --zy: 0px !important; } }

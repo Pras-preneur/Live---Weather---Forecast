@@ -20,16 +20,11 @@
   background: conic-gradient(from 0deg at var(--rx, 50%) var(--ry, 30%), transparent 0 8%, rgba(255, 255, 255, .1) 10%, transparent 13% 30%, rgba(255, 255, 255, .08) 33%, transparent 36% 58%, rgba(255, 240, 210, .06) 61%, transparent 64% 80%, rgba(255, 255, 255, .09) 83%, transparent 86%);
   -webkit-mask: radial-gradient(circle at var(--rx, 50%) var(--ry, 30%), #000, transparent 70%); mask: radial-gradient(circle at var(--rx, 50%) var(--ry, 30%), #000, transparent 70%); }
 
-.hero3d__figure { position: absolute; z-index: 2; -webkit-mask-image: linear-gradient(#000 74%, transparent 96%); mask-image: linear-gradient(#000 74%, transparent 96%); will-change: transform, opacity; transform-origin: 50% 100%; pointer-events: none; filter: drop-shadow(0 20px 40px rgba(0, 0, 0, .7)); }
-.hero3d__figure img { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
 .hero3d__earth { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .hero3d__gl { position: absolute; left: 0; top: 0; }
 .hero3d__css-earth { position: absolute; left: 0; top: 0; border-radius: 50%; will-change: transform; background: var(--tex) 0 0 / 200% 100% repeat-x; background-position: var(--lon, 0%) 0;
   box-shadow: inset -22px -14px 46px rgba(0, 8, 30, .75), inset 10px 6px 24px rgba(160, 220, 255, .25), 0 0 calc(40px * var(--glow, 1)) rgba(70, 150, 255, .6); }
 
-.hero3d__glints { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
-.hero3d__glints i { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: #fff; box-shadow: 0 0 8px 2px rgba(255, 255, 255, .55); opacity: 0; animation: hero-glint var(--d) ease-in-out var(--w) infinite; }
-@keyframes hero-glint { 0%, 100% { opacity: 0; transform: translateY(0); } 50% { opacity: .85; transform: translateY(-14px); } }
 
 .hero3d__title { position: absolute; z-index: 6; left: clamp(20px, 4.5vw, 72px); top: 15%; width: min(360px, 27vw); will-change: transform, opacity; }
 .hero3d__eyebrow { color: var(--gold-soft, #f1d58a); letter-spacing: .18em; text-transform: uppercase; font-size: .72rem; margin: 0 0 12px; }
@@ -44,17 +39,11 @@
 @keyframes hero-cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 .hero3d__note { position: absolute; z-index: 6; left: clamp(20px, 4.5vw, 72px); bottom: 20px; margin: 0; max-width: min(300px, 22vw); font-size: .72rem; color: #aab4c8; }
 
-.hero3d__stars { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; animation: hero-twinkle 6s ease-in-out infinite alternate; pointer-events: none; }
-@keyframes hero-twinkle { from { opacity: .7; } to { opacity: 1; } }
 .hero3d__clouds2 { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
 .hero3d__cl { position: absolute; left: 0; width: 200%; background-repeat: repeat-x; background-size: 50% 100%; mix-blend-mode: screen; will-change: transform; filter: blur(1px); }
 .hero3d__cl--a { top: 2%; height: 38%; opacity: .5; animation: cloud-drift-x 170s linear infinite; translate: calc(var(--mx, 0) * 18px) calc(var(--my, 0) * 6px); }
 .hero3d__cl--b { top: 50%; height: 46%; opacity: .42; animation: cloud-drift-x 115s linear infinite reverse; translate: calc(var(--mx, 0) * -26px) calc(var(--my, 0) * -10px); }
 
-/* the figure floats above a soft ground shadow that breathes with him */
-.hero3d__shadow { position: absolute; z-index: 2; border-radius: 50%; pointer-events: none; transform-origin: 50% 50%; filter: blur(9px); will-change: transform, opacity;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, .9) 30%, rgba(170, 190, 225, .3) 52%, rgba(170, 190, 225, .1) 66%, transparent 76%); }  /* dark core, faint lit rim: reads as a shadow on black */
-.hero3d__bob { width: 100%; height: 100%; }
 .hero3d__hit { position: absolute; inset: 0; z-index: 5; pointer-events: none; touch-action: pan-y; }
 .hero3d__hit.is-over { cursor: grab; } .hero3d__hit.is-drag { cursor: grabbing; }
 
@@ -83,7 +72,7 @@
 html[data-fx='low'] .hero3d__clouds, html[data-fx='static'] .hero3d__clouds { animation: none; }
 html[data-fx='low'] .hero3d__card.glass { backdrop-filter: none; background: rgba(8, 24, 60, .85); }
 html[data-fx='static'] .hero3d__cta, html[data-fx='static'] .hero3d__cue i { animation: none; }
-@media (prefers-reduced-motion: reduce) { .hero3d__clouds, .hero3d__cta, .hero3d__cue i, .hero3d__glints i { animation: none !important; } .hero3d__glints { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hero3d__clouds, .hero3d__cta, .hero3d__cue i { animation: none !important; } }
 
 /* zoom control: a small pill under the Earth */
 .hero3d__zoom { position: absolute; z-index: 8; left: 50%; bottom: 96px; translate: -50% 0; display: flex; align-items: center; gap: 4px; padding: 5px 6px; border-radius: 999px; }
@@ -93,3 +82,26 @@ html[data-fx='static'] .hero3d__cta, html[data-fx='static'] .hero3d__cue i { ani
 .hero3d__zoomval { min-width: 52px; text-align: center; font: 600 .78rem/1 var(--font); font-variant-numeric: tabular-nums; color: #dfe6f5; }
 .hero3d__zhint { padding: 0 12px 0 8px; font-size: .72rem; color: #aab4c8; white-space: nowrap; border-left: 1px solid rgba(255, 255, 255, .14); margin-left: 4px; }
 @media (max-width: 1099px) { .hero3d__zhint { display: none; } .hero3d__zoom { bottom: auto; top: 12px; right: 12px; left: auto; translate: none; flex-direction: column; border-radius: 22px; } }
+ .hero3d__stars { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; animation: hero-twinkle 5s ease-in-out infinite alternate; }
+.hero3d__stars--b { animation-duration: 7.5s; animation-delay: -3s; animation-direction: alternate-reverse; }
+@keyframes hero-twinkle { from { opacity: .25; } to { opacity: .95; } }
+html[data-fx='static'] .hero3d__stars { animation: none; opacity: .7; }
+@media (prefers-reduced-motion: reduce) { .hero3d__stars { animation: none; opacity: .7; } }
+
+/* the solar system: Sun at the right edge, rings and planets drawn on a canvas (three/solarSystem.js), faded out as the Earth flies forward */
+.hero3d__solar { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; will-change: opacity; }
+.hero3d__solarvid { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; object-fit: cover; pointer-events: none; will-change: opacity; }
+
+/* ---- REF B chrome: HUD micro-labels at the corners, a hairline rule, gold hot-edge on the title ---- */
+.hero3d__hud { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.hero3d__hud span { position: absolute; color: var(--hud, #5ad7ee); opacity: .8; animation: hud-blink 4.6s steps(2, end) infinite; }
+.hero3d__hud-a { right: clamp(16px, 3vw, 48px); top: 86px; } .hero3d__hud-b { right: clamp(16px, 3vw, 48px); top: 104px; animation-delay: -1.4s; }
+.hero3d__hud-c { right: clamp(16px, 3vw, 48px); bottom: 24px; animation-delay: -2.6s; }
+.hero3d__hud-line { position: absolute; right: clamp(16px, 3vw, 48px); top: 126px; width: 96px; height: 1px; background: linear-gradient(90deg, transparent, var(--hud, #5ad7ee)); opacity: .55; }
+@keyframes hud-blink { 0%, 92% { opacity: .8; } 94%, 98% { opacity: .25; } }
+.hero3d__title.reveal .hero3d__eyebrow, .hero3d__title.reveal .hero3d__lead, .hero3d__title.reveal .hero3d__actions { opacity: 0; transform: translate3d(0, 14px, 0); transition: opacity var(--dur-panel) var(--ease-out) .5s, transform var(--dur-panel) var(--ease-out) .5s; }
+.hero3d__title.reveal.is-in .hero3d__eyebrow, .hero3d__title.reveal.is-in .hero3d__lead, .hero3d__title.reveal.is-in .hero3d__actions { opacity: 1; transform: none; }
+.hero3d__title h1 .split { background: none; -webkit-text-fill-color: #eef3ff; color: #eef3ff; }
+@media (max-width: 1099px) { .hero3d__hud { display: none; } }
+html[data-fx='static'] .hero3d__hud span, html[data-fx='low'] .hero3d__hud span { animation: none; }
+@media (prefers-reduced-motion: reduce) { .hero3d__hud span { animation: none; } .hero3d__title.reveal .hero3d__eyebrow, .hero3d__title.reveal .hero3d__lead, .hero3d__title.reveal .hero3d__actions { opacity: 1; transform: none; transition: none; } }

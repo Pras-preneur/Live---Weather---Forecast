@@ -1,0 +1,19 @@
+/* Scene 0 – cloud curtain */
+.curtain { position: fixed; inset: 0; z-index: 10000; overflow: hidden; background: transparent; }
+.curtain__cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.curtain__core { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 14px; pointer-events: none;
+  opacity: calc(1 - var(--p, 0) * 6); will-change: opacity; }
+.curtain__core::before { content: ''; position: absolute; inset: -60px -90px; z-index: -1; background: radial-gradient(closest-side, rgba(6, 16, 44, .82), rgba(6, 16, 44, 0)); }
+.curtain__logo { font-family: var(--font-display); font-size: clamp(1.5rem, 4.4vw, 2.6rem); letter-spacing: .22em; text-transform: uppercase; color: #fff7dc;
+  text-shadow: 0 0 14px rgba(255, 224, 150, .9), 0 0 42px rgba(120, 180, 255, .75), 0 0 90px rgba(255, 210, 120, .45); animation: curtain-pulse 2.6s ease-in-out infinite; }
+.curtain__bar { width: min(220px, 52vw); height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .22); overflow: hidden; }
+.curtain__bar i { display: block; height: 100%; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, #7cc4ff, #ffe7a8); transition: transform .25s ease-out; }
+@keyframes curtain-pulse { 50% { filter: brightness(1.25); } }
+.curtain__skip { position: absolute; top: 16px; right: 16px; z-index: 2; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .45);
+  background: rgba(10, 20, 44, .55); color: #fff; font-weight: 600; letter-spacing: .04em; backdrop-filter: blur(6px); }
+.curtain__skip:hover { background: rgba(60, 110, 200, .6); }
+.curtain__skip:focus-visible { outline: 3px solid #ffe7a8; outline-offset: 2px; }
+.curtain.is-opening .curtain__skip { opacity: 0; pointer-events: none; transition: opacity .3s; }
+/* reduced motion: a calm solid screen that cross-fades away */
+@media (prefers-reduced-motion: reduce) { .curtain { background: #0a1630; } .curtain__core::before { content: ''; position: absolute; inset: -60px -90px; z-index: -1; background: radial-gradient(closest-side, rgba(6, 16, 44, .82), rgba(6, 16, 44, 0)); }
+.curtain__logo { animation: none; } }

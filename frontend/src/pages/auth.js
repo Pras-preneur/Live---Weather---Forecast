@@ -5,6 +5,8 @@ import { navigate } from '../router.js';
 import { toast } from '../components/misc.js';
 import { icon } from '../icons.js';
 import { startWarp } from '../three/warp.js';
+import { playPortal } from '../components/portal.js';
+import { afterPreloader } from '../components/preloader.js';
 import { paintDay } from '../three/earthTexture.js';
 import { markEntered, safeNext } from '../utils/session.js';
 
@@ -79,6 +81,18 @@ const CONFIGS = {
 
 /* ------------------------------------------------------------------ scene */
 
+/** The solar-system video behind the card. On error the CSS planet below takes over (the scene gets --novideo). */
+function solarVideo(reduced) {
+  const v = h('video', { class: 'auth-video', muted: '', playsinline: '', loop: '', autoplay: '', preload: 'auto', poster: '/media/solar-loop.jpg', 'aria-hidden': 'true', tabindex: '-1' },
+    h('source', { src: '/media/solar-loop.webm', type: 'video/webm; codecs=vp9' }), h('source', { src: '/media/solar-loop.mp4', type: 'video/mp4' }));
+  v.muted = true;
+  const fail = () => { v.closest('.auth-scene')?.classList.add('auth-scene--novideo'); v.remove(); };
+  v.querySelectorAll('source').forEach((src, i, all) => src.addEventListener('error', () => { if (i === all.length - 1) fail(); }));
+  v.addEventListener('error', fail);
+  if (reduced) { v.removeAttribute('autoplay'); v.addEventListener('loadeddata', () => v.pause()); }   // the poster frame only
+  return v;
+}
+
 function planet() {
   const globe = h('div', { class: 'auth-planet__globe' });
   // Paint the procedural Earth after first paint so the page appears instantly.
@@ -86,6 +100,15 @@ function planet() {
     try { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; paintDay(c); globe.style.setProperty('--tex', `url(${c.toDataURL('image/jpeg', 0.82)})`); globe.dataset.ready = 'true'; } catch { /* plain gradient stays */ }
   }, 60);
   return h('div', { class: 'auth-planet', 'data-parallax': '2', 'aria-hidden': 'true' }, globe, h('div', { class: 'auth-planet__shade' }), h('div', { class: 'auth-planet__glow' }));
+}
+
+
+/* ------------------------------------------------------------------ panel entrance + tunnel exit */
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Stagger the panel's parts in (reference B's staged HUD reveal). */
+function stagger(card) {
+  card.querySelectorAll('.auth-brand, .auth-tabs, .auth-title, .auth-sub, .field, .auth-row, .auth-cta, .auth-guest, .auth-links, .auth-disclaimer').forEach((n, i) => { n.classList.add('auth-rise'); n.style.setProperty('--i', String(i)); });
 }
 
 export const make = (kind) => ({
@@ -96,18 +119,37 @@ export const make = (kind) => ({
     let mode = kind;
     let warp = null;
 
-    const card = h('section', { class: 'glass auth-card', 'aria-labelledby': 'auth-title' });
+    const card = h('section', { class: 'glass auth-card hud-frame', 'aria-labelledby': 'auth-title' });
     const tilt = h('div', { class: 'auth-tilt' }, card);
     const floaty = h('div', { class: 'auth-float', 'data-float': 'soft' }, tilt);
-    const scene = h('div', { class: 'auth-scene' }, warpCanvas, planet(), h('div', { class: 'auth-center' }, floaty));
+    const video = solarVideo(reduced);
+    const centerEl = h('div', { class: 'auth-center' }, floaty);
+    const hud = h('div', { class: 'auth-hud', 'aria-hidden': 'true' },
+      h('div', { class: 'hud-label hud-label--dim auth-hud__tl' }, h('div', { text: '0x3F2A' }), h('div', { text: 'DATA_FLOW_STREAM' }), h('div', { text: 'GEO-CONTROL' })),
+      h('div', { class: 'hud-label hud-label--dim auth-hud__br' }, h('div', { text: 'SYSTEM_STATUS: ONLINE' }), h('div', { text: 'SESSION: JWT · REFRESH' })));
+    const scene = h('div', { class: 'auth-scene' }, video, warpCanvas, planet(), hud, centerEl);
+    // The panel assembles once the intro is gone (sign-in / register only): a scan line sweeps down while it appears.
+    const entrance = toggleable && !reduced;
+    if (entrance) card.classList.add('auth-card--pre');
+    let alive = true;
 
     let remember = true;
 
-    async function leave(to, ms) {
-      card.classList.add('auth-card--leaving');
+    async function assemble() {
+      await afterPreloader(); await wait(80);
+      if (!alive || !card.isConnected) return;
+      card.classList.remove('auth-card--pre'); card.classList.add('hud-scan', 'is-scanning');
+      await card.animate([{ clipPath: 'inset(0 0 100% 0)', opacity: 0 }, { clipPath: 'inset(0 0 0% 0)', opacity: 1 }], { duration: 900, easing: 'cubic-bezier(.65,0,.35,1)' }).finished.catch(() => null);
+      card.classList.remove('is-scanning');
+      card.querySelector('input')?.focus({ preventScroll: true });
+    }
+
+    /** Sign-in success / guest: the panel fades back, a portal opens and the destination appears through it. */
+    async function leave(to) {
       markEntered();
-      await warp?.boost(ms);
-      navigate(to);
+      card.setAttribute('inert', '');
+      if (!reduced) card.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.86)', opacity: 0 }], { duration: 600, easing: 'ease-in', fill: 'forwards' });
+      await playPortal({ reduced, tier: document.documentElement.dataset.quality, onCovered: () => navigate(to) });
     }
 
     function paintCard() {
@@ -129,7 +171,7 @@ export const make = (kind) => ({
         } finally {
           if (!ok || cfg.stay) { btn.disabled = false; btn.classList.remove('is-loading'); btn.removeAttribute('aria-busy'); btn.querySelector('.auth-cta__text').textContent = cfg.cta; }
         }
-        if (ok && !cfg.stay) { btn.querySelector('.auth-cta__text').textContent = 'Entering…'; await leave(next(query), 950); }
+        if (ok && !cfg.stay) { btn.querySelector('.auth-cta__text').textContent = 'Entering…'; await leave(next(query)); }
       } }, banner, ...Object.values(f).map((x) => x.el),
       cfg.remember ? h('div', { class: 'auth-row' },
         h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: true, onChange: (e) => { remember = e.target.checked; } }), h('span', { text: 'Remember me' })),
@@ -144,10 +186,11 @@ export const make = (kind) => ({
 
       const guest = toggleable ? h('div', { class: 'auth-guest' },
         h('div', { class: 'auth-or', 'aria-hidden': 'true' }, h('span', { text: 'or' })),
-        h('button', { class: 'btn auth-guest__btn', type: 'button', onClick: () => leave('/', 700) }, 'Continue as guest'),
+        h('button', { class: 'btn auth-guest__btn', type: 'button', onClick: () => leave('/') }, 'Continue as guest'),
         h('p', { class: 'card__sub', text: 'Browse the map, checklists and resources without an account. Sign in later to save your progress.' })) : null;
 
       card.replaceChildren(
+        h('div', { class: 'hud-label auth-kicker', 'aria-hidden': 'true', text: `AUTH // ${mode === 'register' ? 'NEW OPERATOR' : mode === 'login' ? 'SECURE SESSION' : 'ACCOUNT RECOVERY'}` }),
         h('div', { class: 'auth-brand' }, h('span', { class: 'auth-brand__logo' }, icon('globe', 26)), h('span', { class: 'auth-brand__name', text: 'Prepared India' })),
         tabs,
         h('div', { id: 'auth-panel', role: toggleable ? 'tabpanel' : null, 'aria-labelledby': toggleable ? `tab-${mode}` : null },
@@ -157,10 +200,12 @@ export const make = (kind) => ({
           guest),
         h('p', { class: 'auth-disclaimer', text: 'Advisory information only. Always follow official IMD / NDMA / local authority warnings.' }));
       card.classList.remove('auth-card--swap'); void card.offsetWidth; card.classList.add('auth-card--swap');
+      stagger(card);
     }
 
     paintCard();
     warp = startWarp(warpCanvas, { reduced, low: document.documentElement.dataset.fx === 'low' });
-    return { el: scene, destroy() { warp?.destroy(); } };
+    if (entrance) assemble();
+    return { el: scene, destroy() { alive = false; warp?.destroy(); } };
   },
 });

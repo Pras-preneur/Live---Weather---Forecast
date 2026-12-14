@@ -24,10 +24,10 @@ Out-of-range values are clipped and flagged.
 | Hazard | Accuracy | Macro-F1 | Within one level | Quadratic κ |
 |---|---|---|---|---|
 | flood | 0.945 | 0.839 | 1.000 | 0.969 |
-| heavy rainfall | 0.953 | 0.831 | 1.000 | 0.975 |
-| cyclone | 0.980 | 0.780 | 1.000 | 0.929 |
-| heatwave | 0.952 | 0.822 | 1.000 | 0.961 |
-| drought | 0.893 | 0.797 | 1.000 | 0.954 |
+| heavy rainfall | 0.952 | 0.828 | 1.000 | 0.974 |
+| cyclone | 0.981 | 0.799 | 1.000 | 0.934 |
+| heatwave | 0.956 | 0.839 | 1.000 | 0.964 |
+| drought | 0.892 | 0.796 | 1.000 | 0.953 |
 | landslide | 0.969 | 0.804 | 1.000 | 0.967 |
 
 High scores here are expected: the labels come from rules the model can see the inputs of. They say the model reproduces the rules; they say nothing about whether the rules predict real disasters.

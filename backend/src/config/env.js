@@ -60,6 +60,7 @@ export const config = Object.freeze({
   },
 
   passwordReset: {
+    devLink: process.env.DEV_RESET_LINK === 'true',
     ttlMinutes: int(process.env.PASSWORD_RESET_TTL_MINUTES, 30),
     // Public URL of the frontend reset page; the token is appended as ?token=
     url: process.env.PASSWORD_RESET_URL || 'http://localhost:5173/#/reset',

@@ -12,7 +12,7 @@ Secrets live only in environment variables (or your host's secret store). Never 
 | `NODE_ENV=production` | backend | Secure cookies, JSON logs, no dev reset links. |
 | `JWT_SECRET`, `JWT_REFRESH_SECRET` | backend | Long random values, different from each other. `npm run env:ensure` generates them locally. |
 | `CORS_ORIGIN` | backend | Comma-separated list of the exact site origins, e.g. `https://portal.example.com`. |
-| `AI_SERVICE_URL`, `AI_SERVICE_TOKEN` | backend + ai-service | Same token on both sides; the AI service then rejects callers without it. |
+| `AI_SERVICE_URL`, `AI_SERVICE_TOKEN` | backend + ai-service | Same token on both sides; required in production: without it the AI service refuses requests. |
 | `NVIDIA_API_KEY` (optional) | ai-service | Without it, explanations use the built-in template and say so. |
 | `PASSWORD_RESET_URL` | backend | `https://<site>/#/reset` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | backend | Optional. Without `SMTP_HOST` no reset email is sent in production. |
@@ -30,7 +30,7 @@ docker compose up --build
 
 - Site: http://localhost:8080 (nginx serves the build and proxies `/api` to the backend).
 - API: http://localhost:5000/api/v1/health, docs at `/api/v1/docs`.
-- AI service: http://localhost:8000/health. The model is trained when the image is built.
+- AI service: internal only (not published to the host). The model is trained when the image is built.
 
 Compose reads your `.env` through `env_file`; the file is never copied into an image.
 

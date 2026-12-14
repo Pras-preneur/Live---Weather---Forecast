@@ -52,6 +52,7 @@ const wanted = [
   ['JWT_REFRESH_TTL', '7d'],
   ['AI_SERVICE_URL', 'http://localhost:8000'],
   ['AI_SERVICE_TIMEOUT_MS', '15000'],
+  ['AI_SERVICE_TOKEN', secret()],
   ['NVIDIA_API_KEY', ''],
   ['NVIDIA_API_BASE_URL', 'https://integrate.api.nvidia.com/v1'],
   ['NVIDIA_MODEL', 'nvidia/nemotron-3.5-bolt-e4b'],
@@ -82,7 +83,7 @@ console.log(
   `${dryRun ? '[dry-run] Would ' : ''}${createsNew ? 'create' : 'append'} ${missing.length} missing variable(s) ${createsNew ? 'in new' : 'to'} ${rel}` +
     `${createsNew ? ` (your ${files.map((f) => path.basename(f)).join(', ')} stays untouched)` : ''}:`,
 );
-for (const [k] of missing) console.log(`  + ${k}${k.includes('SECRET') ? ' (generated)' : k === 'NVIDIA_API_KEY' ? ' (empty - fill in later)' : ''}`);
+for (const [k] of missing) console.log(`  + ${k}${k.includes('SECRET') || k === 'AI_SERVICE_TOKEN' ? ' (generated)' : k === 'NVIDIA_API_KEY' ? ' (empty - fill in later)' : ''}`);
 
 if (!dryRun) {
   const existing = createsNew ? '' : fs.readFileSync(target, 'utf8');

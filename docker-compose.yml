@@ -3,7 +3,7 @@
 # Both services read the same .env at runtime; it is never copied into images.
 #
 #   docker compose up --build        # site on http://localhost:8080, API on :5000
-#   docker compose --profile cache up --build   # also start Redis
+# AI_SERVICE_TOKEN must be set in .env, or risk analysis is refused.
 
 services:
   backend:
@@ -36,8 +36,7 @@ services:
         required: false
     environment:
       PORT: 8000
-    ports:
-      - "8000:8000"
+    # Not published to the host: only the backend reaches it, over the compose network.
     restart: unless-stopped
 
   frontend:
@@ -49,12 +48,4 @@ services:
       - "8080:8080"
     depends_on:
       - backend
-    restart: unless-stopped
-
-  redis:
-    image: redis:7-alpine
-    container_name: wp-redis
-    profiles: ["cache"]
-    ports:
-      - "6379:6379"
     restart: unless-stopped

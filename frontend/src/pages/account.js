@@ -1,3 +1,4 @@
+import { pageHead, revealOnScroll } from '../animations/pageMotion.js';
 import { h, mount } from '../utils/dom.js';
 import { getState, setState } from '../state/store.js';
 import { getItem, setItem } from '../utils/storage.js';
@@ -94,7 +95,8 @@ export async function render({ navigate }) {
     h('button', { class: 'btn btn--ghost', type: 'button', text: 'Sign out everywhere', onClick: async () => { try { await logoutAll(); } catch { /* signed out locally anyway */ } await logout(); navigate('/login'); } }),
     isAdmin(me) || isAdmin(getState().user) ? h('a', { class: 'btn btn--ghost', href: '#/admin', text: 'Admin panel' }) : null));
 
-  mount(root, h('div', { class: 'page-head' }, h('h1', { text: 'My account' }), h('p', { text: 'Your profile, preferences and security.' })),
+  mount(root, pageHead('ACCOUNT // PROFILE & SECURITY', 'My account', 'Your profile, preferences and security.'),
     h('div', { class: 'acct' }, card('acct-pro-h', 'Profile', profileForm), prefs, places, bcard, hcard, sec));
+  revealOnScroll(root, '.acct__card');
   return root;
 }

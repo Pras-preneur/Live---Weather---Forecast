@@ -1,23 +1,5 @@
 /** Pure helpers for the sky (kept separate so they can be unit-tested without a canvas). */
 
-export const LAYERS = [
-  { density: 0.0004, speed: 0.012, parallax: 6, size: [0.4, 0.9], alpha: [0.25, 0.6] }, // far
-  { density: 0.00022, speed: 0.025, parallax: 14, size: [0.7, 1.3], alpha: [0.4, 0.8] }, // mid
-  { density: 0.0001, speed: 0.05, parallax: 28, size: [1.0, 2.0], alpha: [0.6, 1.0] }, // near
-];
-
-/** Number of stars for a layer: density per CSS pixel, halved in low-power mode, capped for huge screens. */
-export function starCount(width, height, density, low = false) {
-  const n = Math.round(width * height * density * (low ? 0.5 : 1));
-  return Math.max(8, Math.min(n, low ? 320 : 900));
-}
-
-/** Seconds until the next shooting star. rand is a 0..1 number. */
-export function shootingDelay(rand, low = false) {
-  const [min, max] = low ? [16, 30] : [6, 14];
-  return min + (max - min) * rand;
-}
-
 /** Choose the starting quality from what the browser tells us. */
 export function initialMode({ saved, reducedMotion, saveData, cores, memory }) {
   if (reducedMotion) return 'static';

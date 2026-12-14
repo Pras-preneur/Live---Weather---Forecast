@@ -1,4 +1,4 @@
-import { h, mount, prefersReducedMotion } from '../utils/dom.js';
+import { h, mount } from '../utils/dom.js';
 import { getItem, setItem } from '../utils/storage.js';
 import { setState } from '../state/store.js';
 import { CITIES } from '../data/cities.js';
@@ -9,6 +9,7 @@ import { sparkline, skeleton } from '../components/misc.js';
 import { filterSort, topAlert, rain24 } from '../utils/locationsView.js';
 import { glyph, fmt, dayLabel } from '../utils/weather.js';
 import { icon, weatherIcon } from '../icons.js';
+import { pageHead, revealOnScroll, enableTilt, sceneSpec, isNightIST } from '../animations/pageMotion.js';
 
 const SAVED_KEY = 'wip.myLocations';
 const loadSaved = () => { try { return new Set(JSON.parse(getItem(SAVED_KEY, '[]')) || []); } catch { return new Set(); } };
@@ -17,7 +18,6 @@ const loadMine = () => { try { const p = JSON.parse(getItem(MY_KEY, 'null')); re
 const sceneOf = (ic) => ({ rain: 'rain', drizzle: 'rain', storm: 'storm', snow: 'snow', clear: 'clear', partly: 'partly', fog: 'cloud', cloud: 'cloud' }[ic] || 'cloud');
 
 export async function render({ navigate }) {
-  const reduced = prefersReducedMotion();
   let alive = true, saved = loadSaved(), mine = loadMine(), q = '', filter = 'all', sort = 'name', panelFor = null, lastFocus = null;
   const data = new Map();            // id -> { fc } | { error }
   const live = h('p', { class: 'sr-only', role: 'status', 'aria-live': 'polite' });
@@ -40,7 +40,7 @@ export async function render({ navigate }) {
   const grid = h('div', { class: 'loc__grid' });
   const panel = h('aside', { class: 'loc__panel glass', role: 'dialog', 'aria-modal': 'false', 'aria-label': 'Place details', hidden: true, tabindex: '-1' });
   const root = h('div', { class: 'page loc' },
-    h('header', { class: 'page-head' }, h('h1', { text: 'Locations & weather' }), h('p', { class: 'muted', text: 'Live conditions, a short forecast and alert level for major Indian cities.' })),
+    pageHead('LOCATIONS // LIVE CONDITIONS', 'Locations & weather', 'Live conditions, a short forecast and alert level for major Indian cities.'),
     h('div', { class: 'loc__bar glass' }, h('label', { class: 'loc__searchwrap' }, icon('search'), search), fSel, sSel, locBtn), msg, live, grid, panel);
 
   const places = () => [...(mine ? [mine] : []), ...CITIES];
@@ -56,10 +56,22 @@ export async function render({ navigate }) {
   (async () => { const list = places(); for (let i = 0; i < list.length; i += 4) await Promise.all(list.slice(i, i + 4).map(loadOne)); })();
 
   // ---- card
-  function scene(ic) { return h('div', { class: `wscene wscene--${sceneOf(ic)}`, 'aria-hidden': 'true' }, h('i', { class: 'wscene__sun' }), h('i', { class: 'wscene__cloud' }), h('i', { class: 'wscene__cloud wscene__cloud--b' }), h('i', { class: 'wscene__drops' })); }
+  function scene(ic) {
+    const sp = sceneSpec(ic, isNightIST());
+    const kids = [];
+    if (sp.stars) kids.push(h('i', { class: 'ws__stars' }));
+    if (sp.sun) kids.push(h('i', { class: 'ws__sun' }));
+    if (sp.moon) kids.push(h('i', { class: 'ws__moon' }));
+    for (let i = 0; i < sp.clouds; i++) kids.push(h('i', { class: `ws__cloud ws__cloud--${i % 3}` }));
+    if (sp.fog) kids.push(h('i', { class: 'ws__fog' }));
+    for (let i = 0; i < sp.drops; i++) kids.push(h('i', { class: 'ws__drop', style: { left: `${(i * 37) % 100}%`, '--d': `${((i * 13) % 7) / 10 + 0.55}s`, '--o': `${-((i * 29) % 10) / 10}s` } }));
+    for (let i = 0; i < sp.flakes; i++) kids.push(h('i', { class: 'ws__flake', style: { left: `${(i * 41) % 100}%`, '--d': `${((i * 17) % 9) / 3 + 3}s`, '--o': `${-((i * 23) % 10) / 2}s` } }));
+    if (sp.lightning) kids.push(h('i', { class: 'ws__bolt' }));
+    return h('div', { class: `wscene ws--${sp.kind}${sp.night ? ' ws--night' : ''}`, 'aria-hidden': 'true' }, kids);
+  }
   function card(city) {
     const d = data.get(city.id), fc = d?.fc;
-    const el = h('article', { class: 'glass lcard', 'data-tilt': '', style: { '--i': 0 } });
+    const el = h('article', { class: 'glass lcard hud-frame', 'data-tilt': '', style: { '--i': 0 } });
     const head = h('div', { class: 'lcard__head' }, h('div', {}, h('h2', { text: city.name }), h('div', { class: 'card__sub', text: city.state })),
       h('button', { class: `icon-btn lcard__save${saved.has(city.id) ? ' is-on' : ''}`, type: 'button', 'aria-pressed': String(saved.has(city.id)), 'aria-label': `${saved.has(city.id) ? 'Remove' : 'Add'} ${city.name} ${saved.has(city.id) ? 'from' : 'to'} my locations`, onclick: () => toggleSave(city) }, icon('star')));
     if (!fc) { mount(el, head, d?.error ? h('div', { class: 'stack' }, h('p', { class: 'muted', role: 'alert', text: 'Weather is unavailable for this place right now.' }), h('button', { class: 'btn', type: 'button', text: 'Retry', onclick: () => { data.delete(city.id); paint(); loadOne(city); } })) : h('div', { class: 'stack', 'aria-busy': 'true' }, skeleton('50%', 34), skeleton(), skeleton('70%'), skeleton('90%', 36))); return el; }
@@ -110,11 +122,8 @@ export async function render({ navigate }) {
   const onKey = (e) => { if (e.key === 'Escape' && panelFor) closePanel(); };
   document.addEventListener('keydown', onKey);
 
-  // ---- 3D tilt (pointer only, off in reduced motion)
-  if (!reduced) {
-    grid.addEventListener('pointermove', (e) => { const c = e.target.closest?.('[data-tilt]'); if (!c || e.pointerType === 'touch') return; const r = c.getBoundingClientRect(); c.style.setProperty('--ry', `${(((e.clientX - r.left) / r.width) - 0.5) * 8}deg`); c.style.setProperty('--rx', `${-(((e.clientY - r.top) / r.height) - 0.5) * 8}deg`); });
-    grid.addEventListener('pointerout', (e) => { const c = e.target.closest?.('[data-tilt]'); if (c && !c.contains(e.relatedTarget)) { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); } });
-  }
+  // ---- 3D tilt with glare (pointer only; off in reduced motion / static)
+  const offTilt = enableTilt(grid, 7), offRv = revealOnScroll(root, '.loc__bar');
   paint();
-  return { el: root, destroy() { alive = false; ctl.abort(); document.removeEventListener('keydown', onKey); document.body.classList.remove('has-panel'); } };
+  return { el: root, destroy() { alive = false; offTilt(); offRv(); ctl.abort(); document.removeEventListener('keydown', onKey); document.body.classList.remove('has-panel'); } };
 }

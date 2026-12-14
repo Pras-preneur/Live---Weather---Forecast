@@ -9,6 +9,11 @@
 @import './dashboard.css';
 @import './account.css';
 @import './about.css';
+@import './zig.css';
+@import './preloader.css';
+@import './tunnel.css';
 @import './micro.css';
+@import './hud.css';
 @import './pages.css';
 @import './auth.css';
+@import './system.css';

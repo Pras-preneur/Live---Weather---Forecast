@@ -28,9 +28,10 @@ export function createSections() {
     h('div', { class: 'foot__grid' },
       h('div', {}, h('strong', { class: 'foot__brand', text: 'Weather Impact Preparedness' }), h('p', { class: 'muted', text: 'Plan ahead for floods, heatwaves, cyclones and more across India.' })),
       h('nav', { 'aria-label': 'Footer' }, ['/map|Weather map', '/checklists|Checklists', '/resources|Resources', '/about|About'].map((x) => { const [p, t] = x.split('|'); return h('a', { href: `#${p}`, text: t }); })),
-      h('div', {}, h('p', { class: 'muted', text: 'Emergency: call 112. NDMA control room: 1078.' }))),
-    h('p', { class: 'foot__disc', text: 'Advisory information only. Always follow official IMD / NDMA / local authority warnings.' }),
-    h('p', { class: 'foot__disc', text: 'Risk scores come from models trained on simulated data and are indicative only.' }));
+      h('div', {}, h('p', { class: 'foot__emerg', text: 'Emergency: call 112. NDMA control room: 1078.' }))),
+    h('div', { class: 'foot__legal' },
+      h('p', { class: 'foot__disc', text: 'Advisory information only. Always follow official IMD / NDMA / local authority warnings.' }),
+      h('p', { class: 'foot__disc', text: 'Risk scores come from models trained on simulated data and are indicative only.' })));
   const el = h('div', { class: 'home-more' }, ticker, features, how, footer);
 
   let alive = true, io = null;
@@ -48,5 +49,5 @@ export function createSections() {
     io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 });
     items.forEach((n) => io.observe(n));
   }
-  return { el, start, destroy() { alive = false; io?.disconnect(); } };
+  return { el, start, sections: [features, how], destroy() { alive = false; io?.disconnect(); } };
 }

@@ -47,7 +47,8 @@ Interactive docs: **http://localhost:5000/api/v1/docs** (Swagger UI) · raw spec
 - **Resource verification**: new resources start `pending`. Changing a URL or phone resets a resource to `pending`. The public list shows verified resources only, unless `includeUnverified=true`.
 - **Deletes are soft by default** (`isActive=false`); `?hard=true` removes permanently, and for checklists also removes related user progress.
 - **Safety rails**: admins can't change their own role or deactivate themselves, and the last active admin can't be demoted. Role changes and deactivation revoke the user's tokens immediately.
-- **Password reset**: email delivery is not wired yet (Phase 8). Outside production, `forgot-password` returns `devResetUrl` / `devResetToken`. In production it returns only the generic message and logs a warning.
+- **Password reset**: emailed when `SMTP_HOST` is set. For local testing without email, set `DEV_RESET_LINK=true` (ignored in production) to get `devResetUrl` / `devResetToken` in the response.
+- **Refresh token**: browsers receive it only as an httpOnly cookie. Non-browser clients send `X-Token-Delivery: body` on register / login / password change to get it in the JSON.
 
 ## Weather (Phase 4)
 

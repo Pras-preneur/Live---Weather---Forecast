@@ -1,6 +1,7 @@
 import { paintDay, paintNight, paintMask } from './earthTexture.js';
 import { earthVertex, earthFragment, cloudFragment, atmoVertex, atmoFragment } from './earthShader.js';
 import { INDIA_RINGS } from '../data/landData.js';
+import { earthParams, ringProgress, BORDER_VERT, BORDER_FRAG, GOLD } from './borderPulse.js';
 import { faceRotation, INDIA_CENTER, latLonToVec3, mulberry32, nearestItem, clamp, shortestAngleDelta } from '../utils/geo.js';
 import { screenToLatLon, dragToRotation } from '../utils/pick.js';
 import { lerp } from '../animations/scrollScene.js';
@@ -27,7 +28,7 @@ const F0 = faceRotation(INDIA_CENTER.lat, INDIA_CENTER.lon);
 /** Yaw/pitch for a spin value: far side at 0, facing India at 1 (plus idle drift while still travelling). */
 export function orientation(spin, t = 0) {
   const e = 1 - (1 - spin) ** 2;
-  return { yaw: lerp(F0.yaw + 2.7, F0.yaw, e) + (1 - spin) * t * 0.12, pitch: lerp(0.08, F0.pitch, e) };
+  return { yaw: lerp(F0.yaw + 2.7, F0.yaw, e) + (1 - spin) * t * 0.34, pitch: lerp(0.08, F0.pitch, e) };
 }
 
 /** Zoom limits and steps for the interactive Earth (1 = the framed globe). */
@@ -37,12 +38,13 @@ export const clampZoom = (z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
 export const wheelFactor = (dy) => Math.exp(-Math.max(-120, Math.min(120, dy)) * 0.0022);
 
 let shaderBroken = false;   // once a driver rejects the shader, later attempts go straight to the CSS Earth instead of looping
-export async function createHeroEarth(host, { low = false, onPins = () => {}, onFail, onPick = () => {}, onZoom = () => {}, inputEl = null } = {}) {
+export async function createHeroEarth(host, { low = false, tier = null, onPins = () => {}, onFail, onPick = () => {}, onZoom = () => {}, inputEl = null } = {}) {
   if (shaderBroken) throw new Error('Earth shader unsupported on this device');
   const THREE = await import('three');
   const canvas = document.createElement('canvas'); canvas.className = 'hero3d__gl'; canvas.setAttribute('aria-hidden', 'true');
+  const ep = earthParams(tier || { texture: low ? 1024 : 4096, particles: low ? 0.15 : 0.7, dprCap: low ? 1.25 : 2 });
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, low ? 1.25 : 2)); renderer.setClearColor(0, 0);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, low ? Math.min(1.25, ep.dprCap) : ep.dprCap)); renderer.setClearColor(0, 0);
   renderer.debug.onShaderError = () => { shaderBroken = true; lost = true; onFail?.(); };   // a driver that rejects the shader falls back to the CSS Earth
   host.append(canvas);
   const scene = new THREE.Scene();
@@ -50,8 +52,8 @@ export async function createHeroEarth(host, { low = false, onPins = () => {}, on
   cam.position.z = 1000;
 
   const tex = (paint, w, hh) => { const c = document.createElement('canvas'); c.width = w; c.height = hh; paint(c); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; };   // raw values: the shader works in display space, so no sRGB decode
-  const maskTex = tex((c) => paintMask(c, low ? 1.5 : 2.5), low ? 2048 : 4096, low ? 1024 : 2048);
-  const night = tex(paintNight, low ? 1024 : 2048, low ? 512 : 1024);
+  const maskTex = tex((c) => paintMask(c, low ? 1.5 : 2.5), ep.maskW, ep.maskH);
+  const night = tex(paintNight, ep.nightW, ep.nightH);
   const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blank.needsUpdate = true;
   // Optional photographic maps: drop earth-day.jpg / earth-night.jpg into public/textures and they replace the procedural colour.
   const photoU = { value: blank }, photoOn = { value: 0 };
@@ -82,11 +84,16 @@ export async function createHeroEarth(host, { low = false, onPins = () => {}, on
   group.add(atmo);
 
   // India outline (glows in on scroll) + pins
-  const lineMat = new THREE.LineBasicMaterial({ color: 0x7fe9ff, transparent: true, opacity: 0, depthTest: true });
+  // gold borders: a dim gold line with 1-3 bright pulses travelling along each ring (shader, see three/borderPulse.js)
+  const lineMat = new THREE.ShaderMaterial({ vertexShader: BORDER_VERT, fragmentShader: BORDER_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uTime: { value: 0 }, uOpacity: { value: 0 }, uSpeed: { value: 0.11 }, uWidth: { value: 0.035 }, uCount: { value: ep.pulses }, uBase: { value: new THREE.Vector3(...GOLD.base) }, uHot: { value: new THREE.Vector3(...GOLD.hot) } } });
   const outline = new THREE.Group();
   for (const ring of INDIA_RINGS) {
     const pts = ring.map(([lon, lat]) => new THREE.Vector3(...latLonToVec3(lat, lon, 1.006)));
-    outline.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), lineMat));
+    pts.push(pts[0].clone());
+    const { s } = ringProgress(ring);
+    const g = new THREE.BufferGeometry().setFromPoints(pts); g.setAttribute('aS', new THREE.BufferAttribute(new Float32Array(s), 1));
+    outline.add(new THREE.Line(g, lineMat));
   }
   body.add(outline);
   const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(0.3, 'rgba(255,235,170,.95)'); g.addColorStop(1, 'rgba(255,200,80,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
@@ -191,7 +198,7 @@ export async function createHeroEarth(host, { low = false, onPins = () => {}, on
       // shading stays sun-fixed: rotate the light the other way
       sunO.copy(sunV).applyEuler(eul.set(-pitch, -yaw, 0, 'ZYX'));
       mat.uniforms.uGlow.value = s.glow; atmo.material.uniforms.uK.value = 0.7 + 0.7 * s.glow;
-      shared.uTime.value = time; shared.uR.value = r * (renderer.getPixelRatio?.() || 1); shared.uCloudRot.value = time * 0.012; clouds.rotation.y = 0; lineMat.opacity = s.outline * 0.95; pinMat.opacity = s.pins; if (markers) markers.material.opacity = ik;
+      shared.uTime.value = time; shared.uR.value = r * (renderer.getPixelRatio?.() || 1); shared.uCloudRot.value = time * 0.012; clouds.rotation.y = 0; lineMat.uniforms.uOpacity.value = s.outline; lineMat.uniforms.uTime.value = time; pinMat.opacity = s.pins; if (markers) markers.material.opacity = ik;
       if (inputEl) inputEl.style.pointerEvents = ik > 0.6 ? 'auto' : 'none';
       group.updateMatrixWorld(true);
       onPins(PINS.map((p, i) => { world.copy(pinPos[i]).applyMatrix4(body.matrixWorld); return { id: p.id, x: world.x + W / 2, y: H / 2 - world.y, show: s.pins > 0.15 && world.z > r * 0.15 }; }));
